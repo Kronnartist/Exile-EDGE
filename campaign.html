@@ -100,7 +100,7 @@ footer .flex{gap:2cqh}
 <div id="mapTabs"></div>
 <div id="mapLeft"><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="syncOpen">Capture</button></div>
 <div id="legend"><button id="locate">Follow</button><small id="routeHint"></small></div>
-<aside id="hero" hidden><div><button id="heroClose">×</button><h3 id="heroName"></h3></div><p id="heroClass"></p><div id="heroStats"></div><p id="heroNext"></p><div id="heroTools"><button id="fog">Fog</button><button id="effects">Effects</button><button id="heroBonus">Bonuses</button></div><small>Blue · current　 White · unseen　 Violet · trial<br>Red · check boss　 Gold · reward　 Green · confirmed</small></aside>
+<aside id="hero" hidden><div><button id="heroClose">×</button><h3 id="heroName"></h3></div><p id="heroClass"></p><div id="heroStats"></div><p id="heroNext"></p><div id="heroTools"><button id="fog">Fog</button><button id="effects">Effects</button><button id="heroBonus">Bonuses</button><button id="heroBoss">Bosses</button></div><small>Blue · current　 White · unseen　 Violet · trial<br>Red · check boss　 Gold · reward　 Green · confirmed</small></aside>
 <div id="detail"><button id="fold" aria-label="Close area">×</button><small id="where"></small><h3 id="place"></h3><p id="directions"></p><small id="prize"></small><div id="checklist"></div><div id="fieldNotes"></div><button id="view">Open guide</button></div>
 </dialog>
 <dialog id="audit"><article><h3>Earlier stops to check</h3><button id="exitAudit">Close ×</button></article><p>Based on route order and logged visits. Confirm each kill and reward separately. Tap a zone to trace its route.</p><div id="filters"></div><div id="pending"></div></dialog><dialog id="sources"><article><h3 id="sourceTitle">Character evidence</h3><button id="closeSources">Close ×</button></article>
@@ -120,10 +120,10 @@ footer .flex{gap:2cqh}
 <button id="mapProgress" hidden></button><button id="goGuide">Route guide</button><button id="zoomFrame">Fit map</button><button id="syncToggle">Pause auto</button><button class="snap">Sync Map</button><button id="syncClose" aria-label="Return to dashboard">×</button></div>
 <div id="scanZones"></div></div>
 </dialog>
-<dialog id="ledger"><div><h3>Campaign bonuses</h3><span id="totals"></span><button id="ledgerClose">Close ×</button></div><nav id="categories"></nav><section id="entries"></section></dialog>
+<dialog id="ledger"><div><h3 id="ledgerTitle">Campaign bonuses</h3><button id="switchLedger">Bosses</button><span id="totals"></span><button id="ledgerClose">Close ×</button></div><div id="ledgerTools"><div id="actFilters"></div><div id="statusFilters"></div></div><nav id="categories"></nav><section id="entries"></section></dialog>
 <dialog id="artDialog" aria-label="Map artwork">
 <div><strong id="artTitle"></strong><button id="artFile">Choose image</button><input type="file" id="artInput" hidden accept="image/png,image/jpeg,image/webp"><button id="artSync">Use synced map</button><button id="joinArt">Stitch</button><button id="liveArt">Auto</button><button id="artClear">Remove</button><button id="artClose">Close ×</button></div>
 <canvas id="artPreview" width="2560" height="720"></canvas>
-<div><select id="artZone" aria-label="Waypoint"></select><button id="artNext">Next ›</button><span id="artNote" role="status"></span><button id="artSave">Save locally</button></div>
+<div><select id="artZone" aria-label="Waypoint"></select><button id="artNext">Next ›</button><button id="pinUndo">Undo</button><span id="artNote" role="status"></span><button id="artSave">Save locally</button></div>
 </dialog></main><script src="exile.js"></script><script src="route.js"></script><script src="campaign.js"></script></body></html>
 

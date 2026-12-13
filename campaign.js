@@ -409,13 +409,15 @@ $('syncToggle').onclick=async()=>{
 let first=true;
 async function poll(){
  try{raw=await (await fetch('/status',{signal:AbortSignal.timeout(2500)})).json()}catch{raw={ok:false}}
- const key=JSON.stringify(raw);if(last!==key){render();last=key}
+ // Capture timestamps change while the World map is open. They do not change campaign progress.
+ const {sync,...campaign}=raw;
+ const key=JSON.stringify(campaign);if(last!==key){render();last=key}
  if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open)openPlanner();
  first=false;syncUI();
  setTimeout(poll,1000);
 }
 let mapAct=1,selected=0,pinned=false;
-let inspecting=false;
+let inspecting=false,routeGoal=null;
 function locate(){
  const live=log.ok&&!log.loading?lookup(log.zone||''):-1;
  return live;
@@ -731,11 +733,17 @@ $('exitAudit').onclick=()=>$('audit').close();
 function mapLinks(act,n){
  if(act===1)return [[0,1],[1,2],[2,3],[2,4],[4,5],[4,6],[6,7],[7,8],[7,9],[7,10],[10,11],[10,12],[12,13],[13,14],[14,15]];
  if(act===6)return [[0,1],[1,2],[1,3],[1,4],[1,5],[5,6],[6,7],[7,8]];
- return Array.from({length:Math.max(0,n-1)},(_,i)=>[i,i+1]);
+ // Branch off optional stops so a route preview doesn't require visiting each side objective.
+ const branches={2:[4,7],3:[3,6,12],5:[8]}[act]||[];
+ return Array.from({length:Math.max(0,n-1)},(_,i)=>[branches.includes(i)?i-1:i,i+1]);
 }
 function drawMap(){
  const position=locate();
  const here=routes[position]?.side&&lookup(log.field||'')>=0?lookup(log.field):position;
+ if(routeGoal&&(routeGoal.owner!==checkKey()||routeGoal.index!==selected||!pinned||verified(routeGoal.key))){
+   if(routeGoal.index===selected&&pinned){pinned=false;inspecting=false}
+   routeGoal=null
+ }
  if(!pinned&&here>=0){mapAct=routes[here].act;selected=here}
  if(!pinned&&here<0)show('where','Tracking unavailable');
  const list=routes.filter(r=>r.act===mapAct&&!r.side);
@@ -748,7 +756,7 @@ function drawMap(){
  const step=here>=0?nextStep(here,done,log,true):{};
  const priority=o=>o.kind==='Reward'&&!/bench|map piece$/i.test(o.name)?0:o.kind==='Boss'?1:2;
  const detour=!pinned&&step.target?.act!==mapAct?checks.filter(o=>o.r.act===mapAct).sort((a,b)=>priority(a)-priority(b)||b.i-a.i)[0]:null;
- const target=pinned&&selected!==here?routes[selected]:detour?.r||step.target;
+ const target=routeGoal||pinned&&selected!==here?routes[selected]:detour?.r||step.target;
  $('map').classList.toggle('inspect',inspecting);
  $('map').classList.toggle('allNames',namesOn);
  $('map').classList.toggle('showMissed',missedOn);
@@ -773,9 +781,14 @@ function drawMap(){
  show('routeHint',!target?'Suggested route · Not to scale':trailNames.length?
    (local<0?'Preview · '+list[from].name+' › ':pinned&&selected!==here?'Preview · ':detour?'Detour · ':step.resume?'Return · ':'Next · ')+(local<0?target.name:trailNames.length<=2?trailNames.join(' › '):trailNames[0]+' › … › '+target.name):
    (here<0?'Preview · ':from<0||to<0?'Travel · ':'Next · ')+dest);
+ if(routeGoal){
+   const label=selected===here?'Here · ':local<0?'Act '+mapAct+' preview · ':'Heading to ';
+   show('routeHint',label+target.name+' · '+routeGoal.name)
+ }
+ show('locate',routeGoal?'End route':'Follow');
  net.replaceChildren(art?.canvas||landscape(mapAct,document.body.classList.contains('vaal')));
  decorateMap(net,list,points,local,to);
- $('county').querySelector('em').textContent=art?'Local artwork':'Campaign chart';
+ $('county').querySelector('em').textContent=art?.live?'Live stitch':art?'Local artwork':'Campaign chart';
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 1800 520');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','trails');
  svg.innerHTML=links.map(([a,b],k)=>{
@@ -807,7 +820,7 @@ function drawMap(){
    b.classList.toggle('trial',/Trial of/.test(r.name));
    b.setAttribute('aria-pressed',i===selected);
    const tasks=objectives(r);
-   const cleared=tasks.length?tasks.every(o=>done.has(o.key)):done.has(r.name);
+   const cleared=tasks.length?tasks.every(o=>verified(o.key)):verified(r.name);
    b.innerHTML=marker(r,i===here,cleared);
    if(y>75)b.classList.add('upperLabel');
    b.classList.toggle('cleared',cleared);
@@ -826,7 +839,17 @@ function drawMap(){
  const rightObstructions=trail.filter(i=>points[i][0]>1250).length;
  $('detail').classList.toggle('west',selectedX>1250||(selectedX>=550&&
    (rightObstructions>leftObstructions||rightObstructions===leftObstructions&&selectedX>900)));
- $('checklist').replaceChildren(...objectives(r).map(itemButton));fieldGuide(r);
+ $('checklist').replaceChildren(...objectives(r).map(o=>{
+   const b=itemButton(o);
+   if(routeGoal?.key===o.key){
+     b.classList.add('goalCheck');
+     if(likely(o.key)){
+       b.textContent='≈ '+o.name+' · Confirm';
+       b.onclick=()=>{manual.add(o.key);save(checkKey(),JSON.stringify([...manual]));render()}
+     }
+   }
+   return b
+ }));fieldGuide(r);
  $('detail').classList.toggle('dense',objectives(r).length>=2);
  show('where',selected===here?'◆ Last seen · Act '+mapAct:here<0?'No location · Preview':'Act '+mapAct+' · Preview');
  show('realm',['','Ogham','Vastiri','Vaal Jungle','Karui Isles','Oriath','Dreamlands'][mapAct]);show('place',r.name);show('directions',r.task);show('prize','');
@@ -836,7 +859,7 @@ function drawMap(){
    b.onclick=()=>{mapAct=a;selected=routes[here]?.act===a?here:routes.findIndex(r=>r.act===a);pinned=here!==selected;inspecting=false;drawMap()};
    $('mapTabs').append(b)
  }
- $('locate').disabled=here<0;
+ $('locate').disabled=here<0&&!routeGoal;
 }
 // The same image-space coordinate system is used for touch, drawing, fitting and scrolling.
 let chart=null,worldSelection=-1,placing=-1,worldPanel='',focusKey='';
@@ -1023,7 +1046,7 @@ function openPlanner(){inspecting=false;pinned=!auto;selected=current;mapAct=rou
 $('guideMap').onclick=()=>{
  openPlanner();inspecting=true;drawMap();
 };
-$('locate').onclick=()=>{panned=false;pinned=false;inspecting=false;drawMap()};
+$('locate').onclick=()=>{routeGoal=null;panned=false;pinned=false;inspecting=false;drawMap()};
 $('hideMap').onclick=()=>$('map').close();
 $('view').onclick=()=>{$('map').close();choose(selected)};
 const artwork={},artDialog=$('artDialog'),preview=$('artPreview'),zone=$('artZone');
@@ -1067,6 +1090,7 @@ function paintArt(){
  const c=preview.getContext('2d');
  c.fillStyle='#18130e';c.fillRect(0,0,2560,720);
  const active=!!draft.canvas;
+ $('pinUndo').disabled=!draft.undo.length;
  zone.disabled=$('artNext').disabled=$('artSave').disabled=!active;
  $('artClear').disabled=!artwork[draft.act];
  c.textAlign='center';c.textBaseline='middle';c.font='40px Georgia';
@@ -1083,12 +1107,14 @@ function paintArt(){
 }
 $('artOpen').onclick=()=>{
  const act=mapAct,art=artwork[act];
- draft={act,canvas:art?.canvas,source:art?.source,image:art?.image,version:art?.version,pins:structuredClone(art?.pins||layouts[act])};
+ draft={act,undo:[],canvas:art?.canvas,source:art?.source,image:art?.image,version:art?.version,pins:structuredClone(art?.pins||layouts[act])};
  show('artTitle','Act '+romans[act-1]+' · Artwork');
  zone.replaceChildren(...routes.filter(r=>r.act===act&&!r.side).map((r,i)=>new Option((i+1)+' · '+r.name,i)));
  show('artNote','Select a waypoint and tap its position. Saving shares this act across local widgets.');
  $('artSync').disabled=!raw.sync?.latest?.world;
- showLive();if(art?.live)show('artNote','Live stitched preview · Save locally to keep it.');
+ showLive();
+ if(art?.live)show('artNote','Live stitched preview · Save locally to keep it.');
+ if(liveEnabled(act)&&terrainMessages.has(act))show('artNote',terrainMessages.get(act));
  paintArt();artDialog.showModal()
 };
 zone.onchange=paintArt;
@@ -1096,8 +1122,14 @@ $('artNext').onclick=()=>{zone.selectedIndex=(zone.selectedIndex+1)%zone.length;
 preview.onclick=e=>{
  if(!draft.canvas)return;
  const rect=preview.getBoundingClientRect();
+ draft.undo.push([zone.selectedIndex,draft.pins[zone.selectedIndex]]);
+ if(draft.undo.length>50)draft.undo.shift();
  draft.pins[zone.selectedIndex]=[Math.max(48,Math.min(1752,(e.clientX-rect.left)*1800/rect.width)),Math.max(60,Math.min(440,(e.clientY-rect.top)*520/rect.height))];
  paintArt()
+};
+$('pinUndo').onclick=()=>{
+ const prev=draft.undo.pop();if(!prev)return;
+ zone.selectedIndex=prev[0];draft.pins[prev[0]]=prev[1];paintArt()
 };
 $('artFile').onclick=()=>$('artInput').click();
 $('artClose').onclick=()=>artDialog.close();
@@ -1122,7 +1154,7 @@ async function importTerrain(file,sync){
   crop.width=u*scale;crop.height=v*scale;crop.getContext('2d').drawImage(im,x,y,u,v,0,0,crop.width,crop.height);
   const picture=new Image();picture.src=crop.toDataURL('image/jpeg',.94);await picture.decode();
   if(d!==draft)return;
-  d.source=d.image=crop;d.canvas=mountTerrain(picture);
+  d.undo=[];d.source=d.image=crop;d.canvas=mountTerrain(picture);
   if(sync&&d.act===1){
    const origin={};actOneIcons(im,origin);
    if(origin.score){
@@ -1152,6 +1184,7 @@ async function storeTerrain(remove){
    await send(blob);d.version=(await (await fetch('/art/list')).json())[d.act].version
   }
   await send(JSON.stringify({version:d.version,pins:d.pins,remove}));
+  terrainMessages.delete(d.act);
   await refreshArt();if(d===draft)artDialog.close()
  }catch(e){if(d===draft){show('artNote',e.message);paintArt()}}
 }
@@ -1169,33 +1202,68 @@ function group(r){
  const i=[/points/i,/resistance/i,/life|mana/i,/spirit/i,/charm/i,/ascendancy/i].findIndex(rx=>rx.test(r.bonus));
  return groups[i<0?7:i+1]
 }
-let category='All';
+let category='All',ledgerAct=0,ledgerKind='Reward',ledgerStatus='All';
+const objectivesByZone=routes.flatMap((r,index)=>objectives(r).map(o=>({...o,r,index})));
+function filterButtons(id,options,current,action){
+ $(id).replaceChildren(...options.map(([v,text])=>{
+  const b=worldButton(text,()=>{action(v);$('entries').scrollTop=0;drawLedger()});
+  b.setAttribute('aria-pressed',v===current);return b
+ }))
+}
 function drawLedger(){
- const items=$('entries'),scroll=items.scrollTop;
- const count=rewards.filter(r=>verified(r.name)).length;
- const points=rewards.filter(r=>verified(r.name)&&group(r)==='Points').length*2;
- show('totals',count+' / '+rewards.length+' confirmed · '+rewards.filter(r=>likely(r.name)).length+' likely · '+points+' weapon set points');
- $('categories').replaceChildren(...groups.map(g=>{
-   const b=worldButton(g,()=>{category=g;items.scrollTop=0;drawLedger()});
-   b.setAttribute('aria-pressed',g===category);return b
- }));
+ const items=$('entries'),scroll=items.scrollTop,isBoss=ledgerKind==='Boss';
+ show('ledgerTitle',isBoss?'Campaign bosses':'Campaign bonuses');
+ show('switchLedger',isBoss?'Bonuses':'Bosses');
+ const scoped=objectivesByZone.filter(o=>o.kind===ledgerKind&&(!ledgerAct||ledgerAct===o.r.act));
+ const points=scoped.filter(o=>verified(o.key)&&group(o.r)==='Points').length*2;
+ const confirmed=scoped.filter(o=>verified(o.key)).length;
+ const likelyCount=scoped.filter(o=>likely(o.key)).length;
+ show('totals',confirmed+' / '+scoped.length+' confirmed · '+likelyCount+' likely'+(isBoss?'':' · '+points+' weapon set points'));
+ filterButtons('actFilters',[[0,'All acts'],...romans.map((s,i)=>[i+1,s])],ledgerAct,v=>ledgerAct=v);
+ filterButtons('statusFilters',['All','Unchecked','Likely','Confirmed'].map(s=>[s,s]),ledgerStatus,v=>ledgerStatus=v);
+ const choices=isBoss?['All','Encountered','Visited','No visit']:groups;
+ filterButtons('categories',choices.map(s=>[s,s]),category,v=>category=v);
+ const matches=o=>{
+   const status=verified(o.key)?'Confirmed':likely(o.key)?'Likely':'Unchecked';
+   if(ledgerStatus!=='All'&&status!==ledgerStatus)return false;
+   if(category==='All')return true;
+   if(!isBoss)return group(o.r)===category;
+   if(category==='Encountered')return !!log.encounters?.[o.key];
+   const visited=log.visited?.includes(o.index)||!!log.arrivals?.[o.r.name]||locate()===o.index;
+   return category==='Visited'?visited:!visited
+ };
  items.replaceChildren();
- for(const r of rewards.filter(r=>category==='All'||group(r)===category)){
+ for(const o of scoped.filter(matches)){
+  const {r,key,index,name}=o;
   const row=document.createElement('article'),zone=document.createElement('strong');
   zone.textContent=romans[r.act-1]+'   ·   '+r.name;
-  const value=document.createElement('span');value.textContent=r.bonus;
-  const check=worldButton(importedKey(r.name)?'✓ Imported':verified(r.name)?'✓ Confirmed':likely(r.name)?'≈ Likely · confirm':'◇ Confirm',()=>{
-    if(!likely(r.name))return changeCheck(r.name);
-    manual.add(r.name);save(checkKey(),JSON.stringify([...manual]));render()
+  const value=document.createElement('span');value.textContent=name;
+  const evidence=importedKey(key)?'Character import':manual.has(key)?'Checked manually':likely(key)?inferred.get(key):log.encounters?.[key]?'Encounter logged':null;
+  if(evidence){
+   const note=document.createElement('small');note.textContent=evidence;value.append(note)
+  }
+  const check=worldButton(importedKey(key)?'✓ Imported':verified(key)?'✓ Confirmed':likely(key)?'≈ Likely · confirm':'◇ Confirm',()=>{
+    if(!likely(key))return changeCheck(key);
+    manual.add(key);save(checkKey(),JSON.stringify([...manual]));render()
   });
-  check.disabled=!!importedKey(r.name);check.className=verified(r.name)?'earned':'';
+  check.disabled=!!importedKey(key);check.className=verified(key)?'earned':'';
   row.append(zone,value,check,worldButton('Take me there ›',()=>{
-   $('ledger').close();$('hero').hidden=true;mapAct=r.act;selected=routes.indexOf(r);pinned=true;inspecting=true;drawMap()
+   $('ledger').close();$('hero').hidden=true;mapAct=r.act;selected=index;pinned=true;inspecting=true;
+   routeGoal=verified(key)?null:{owner:checkKey(),index,key,name};drawMap()
   }));items.append(row)
  }
+ if(!items.children.length)show('entries','No matching objectives. Choose another act or filter.');
  items.scrollTop=scroll
 }
-$('atlasBonus').onclick=$('heroBonus').onclick=()=>{drawLedger();$('ledger').showModal()};
+function openLedger(kind){
+ ledgerKind=kind;category=ledgerStatus='All';ledgerAct=0;
+ drawLedger();$('ledger').showModal();$('entries').scrollTop=0
+}
+$('switchLedger').onclick=()=>{
+ ledgerKind=ledgerKind==='Reward'?'Boss':'Reward';category='All';$('entries').scrollTop=0;drawLedger()
+};
+$('atlasBonus').onclick=$('heroBonus').onclick=()=>openLedger('Reward');
+$('heroBoss').onclick=()=>openLedger('Boss');
 $('ledgerClose').onclick=()=>$('ledger').close();
 function clockText(){
  if(!log.sessionStart||!log.ok)return '—';
@@ -1342,12 +1410,12 @@ function snapBlue(canvas,pins){
  const p=g.getImageData(0,0,1280,360).data;
  const blue=(x,y)=>{const k=(y*1280+x)*4;return p[k+2]>150&&p[k+2]-p[k]>56&&p[k+1]>85};
  const hits=[];
- for(let y=16;y<344;y+=2)for(let x=16;x<1264;x+=2){
-  if(!blue(x,y))continue;
+ for(let y=16;y<344;y++)for(let x=16;x<1264;x++){
+  if(!blue(x,y)&&!(blue(x-3,y)&&blue(x+3,y)))continue;
   let best=0;
-  for(const r of [4,6,8]){
+  for(const r of [3,4,6,8]){
    let n=0;
-   for(const [u,v] of [[r,0],[-r,0],[0,r],[0,-r],[r-2,r-2],[2-r,2-r],[2-r,r-2],[r-2,2-r]])if(blue(x+u,y+v))n++;
+   for(const [u,v] of [[r,0],[-r,0],[0,r],[0,-r],[r-1,r-1],[1-r,1-r],[1-r,r-1],[r-1,1-r]])if(blue(x+u,y+v))n++;
    best=Math.max(best,n)
   }
   if(best<6)continue;
@@ -1357,7 +1425,7 @@ function snapBlue(canvas,pins){
  }
  const refined=pins.map(p=>p.slice()),used=new Set();
  let count=0;
- for(const h of hits.filter(h=>h.n>=4&&h.n<160)){
+ for(const h of hits.filter(h=>h.n>=4&&h.n<570)){
   const nearest=pins.map(([a,b],i)=>({i,d:Math.hypot(a*1280/1800-h.x,b*360/520-h.y)})).sort((a,b)=>a.d-b.d);
   const {i,d}=nearest[0];
   if(d>37||nearest[1].d<d+15||used.has(i))continue;
@@ -1383,6 +1451,7 @@ function joined(base,frame){
  return {...snapBlue(canvas,pins),canvas,source:image,image}
 }
 let lastTerrain=0,processing=false;
+const terrainMessages=new Map();
 const liveEnabled=a=>read('live-art-'+a)==='1';
 function showLive(){
  $('liveArt').setAttribute('aria-pressed',liveEnabled(draft.act));
@@ -1390,6 +1459,7 @@ function showLive(){
 }
 $('liveArt').onclick=()=>{
  save('live-art-'+draft.act,liveEnabled(draft.act)?0:1);
+ lastTerrain=0;terrainMessages.delete(draft.act);
  showLive();show('artNote',liveEnabled(draft.act)?'Matching World maps will update this act in memory. Save locally to keep changes.':'Automatic stitching paused.')
 };
 $('joinArt').onclick=async()=>{
@@ -1399,22 +1469,26 @@ $('joinArt').onclick=async()=>{
   if(meta.act&&meta.act!==d.act)throw Error('Choose the matching act first.');
   const result=joined(d,await snappedFrame(meta));
   if(d!==draft)return;
-  Object.assign(d,result);paintArt();show('artNote','Stitched · '+result.count+' blue pins matched. Check the preview before saving.')
+  d.undo=[];Object.assign(d,result);paintArt();show('artNote','Stitched · '+result.count+' blue pins matched. Check the preview before saving.')
  }catch(e){show('artNote',e.message)}
 };
 async function updateTerrain(meta){
- if(!meta?.world||meta.at===lastTerrain||processing||document.hidden||artDialog.open||!liveEnabled(meta.act))return;
+ if(!meta?.world||processing||document.hidden||artDialog.open)return;
  // If OCR misses the act tab, require the same terrain match before updating the visible act.
  const act=meta.act||mapAct,base=artwork[act];
- if(!base?.source||meta.owner&&meta.owner!==evidenceOwner)return;
- processing=true;lastTerrain=meta.at;
+ const captureKey=act+'-'+base?.version+'-'+meta.at;
+ if(!liveEnabled(act)||!base?.source||lastTerrain===captureKey||meta.owner&&meta.owner!==evidenceOwner)return;
+ processing=true;lastTerrain=captureKey;
  try{
   const frame=await snappedFrame(meta);
-  if(raw.sync?.latest?.at!==meta.at||artwork[act]!==base||!liveEnabled(act))return;
+  if(raw.sync?.latest?.at!==meta.at||artDialog.open||artwork[act]!==base||!liveEnabled(act)||meta.owner&&meta.owner!==evidenceOwner)return;
   const result=joined({...base,act},frame);
   artwork[act]={...base,...result,live:true};
+  terrainMessages.set(act,'Live preview · '+result.count+' nearby pins matched. Save locally to keep it.');
   if(mapAct===act&&$('map').open)drawMap()
- }catch{/* Keep the previous image if registration is uncertain. */}
+ }catch(error){
+  terrainMessages.set(act,'Kept previous map. '+error.message)
+ }
  finally{processing=false}
 }
 skin(read('theme')==='vaal');poll();

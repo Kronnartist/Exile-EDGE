@@ -335,3 +335,15 @@ button.snap:active{filter:brightness(1.55)}
 #map #detail #fieldNotes p{font-size:2.65cqh}
 #artDialog{height:95cqh}
 #artPreview{height:66cqh}
+
+#ledger #ledgerTools,#ledger #actFilters,#ledger #statusFilters{display:flex;gap:1cqh;align-items:center}
+#ledger #actFilters button{min-width:13cqh}
+#ledger #statusFilters button{min-width:24cqh}
+#ledger #entries{height:56cqh}
+#ledger #entries small{display:block;color:#c7a877;font:2.4cqh/1.2 system-ui}
+#hero #heroTools button{font-size:2.9cqh;padding-inline:1.6cqh}
+#ledger #entries article{min-height:10cqh}
+#ledger #entries strong{font-weight:normal;color:#ffde9e}
+#map #legend #routeHint{max-width:85cqh}
+
+#map #checklist .goalCheck{border-color:#fac560;box-shadow:inset 0 0 2cqh #dba13a42;color:#ffdd94}

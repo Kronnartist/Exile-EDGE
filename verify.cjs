@@ -141,9 +141,27 @@ async function exercise(){
  if($('entries').children.length!==35)errors.push('ledger');
  $('entries').children[6].lastElementChild.click();
  if($('ledger').open||!$('place').textContent.includes('Passage'))errors.push('navigate');
+ if($('locate').textContent!=='End route'||!$('routeHint').textContent.includes('Barya'))errors.push('missing objective');
  click('fold');click('focusMap');
  if(!document.querySelector('.mapMist'))errors.push('fog');
  click('focusMap');
+ click('locate');click('heroOpen');click('heroBoss');
+ if(!$('ledger').open||$('entries').children.length!==routes.flatMap(objectives).filter(o=>o.kind==='Boss').length)errors.push('boss list');
+ for(let a=1;a<=6;a++){
+   $('actFilters').children[a].click();
+   const count=routes.filter(r=>r.act===a).flatMap(objectives).filter(o=>o.kind==='Boss').length;
+   if($('entries').children.length!==count)errors.push('boss count '+a);
+   if($('ledger').scrollHeight>$('ledger').clientHeight+1||$('ledger').scrollWidth>$('ledger').clientWidth+1)errors.push('ledger bounds '+a)
+ }
+ $('actFilters').children[2].click();
+ $('statusFilters').children[1].click();
+ $('entries').children[0].lastElementChild.click();
+ if(!$('checklist').querySelector('.goalCheck'))errors.push('boss highlight');
+ $('checklist').querySelector('.goalCheck')?.click();
+ if($('locate').textContent!=='Follow'||$('place').textContent!=='Freythorn')errors.push('resume tracking');
+ click('atlasBonus');click('switchLedger');$('actFilters').children[2].click();$('statusFilters').children[3].click();
+ if(!$('entries').textContent.includes('Rathbreaker'))errors.push('confirmed boss filter');
+ click('ledgerClose');
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
 fs.writeFileSync(file,html.replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));

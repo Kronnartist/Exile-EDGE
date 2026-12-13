@@ -52,3 +52,10 @@ In **Artwork**, save a base World map, pan sideways in game at the same zoom and
 
 Encounter references include [campaign defenses](https://guides-factory.com/guides/poe2-defences-guide) and [Act IV mechanics](https://www.poe-vault.com/poe2/guides/act-4-boss-guide). Where specific tactics are unavailable, the guide gives general preparation advice.
 
+
+### Review a route
+
+Tap **Bonuses** and switch to **Bosses** to review a specific act. Filter by unchecked, likely or confirmed status. Encountered means a boss appeared in the log. It does not establish a kill. Tap **Take me there** to keep a specific objective highlighted. Confirm that objective to resume following your character, or tap **End route** at any time.
+
+The artwork editor supports undoing up to 50 recent pin moves before saving. If the act label is unreadable, automatic stitching only considers the displayed act with Auto enabled and requires matching terrain. Open **Artwork** to check the last match result.
+
