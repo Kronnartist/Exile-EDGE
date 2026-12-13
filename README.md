@@ -1,86 +1,110 @@
 # Exile EDGE
 
-An unofficial Path of Exile 2 campaign companion for Windows and the Corsair XENEON EDGE. Follow your character, tap a waypoint to preview a glowing route, and keep track of bosses and rewards across six acts.
+**See where to go next and which permanent bonuses you might have missed, without leaving Path of Exile 2.**
 
-[**Download the Windows ZIP**](https://github.com/Kronnartist/Exile-EDGE/releases/latest/download/Exile-EDGE-Windows.zip) · [Releases](https://github.com/Kronnartist/Exile-EDGE/releases) · [Report a problem](https://github.com/Kronnartist/Exile-EDGE/issues)
+Exile EDGE follows your character across all six campaign acts using the English game log. Tap a waypoint to highlight a route, check a boss encounter, or pull up your build goals for the level you just reached.
 
-![Original Act I campaign chart with a sample route to Ogham Manor](docs/map.jpg)
+Designed for the **Corsair XENEON EDGE** touchscreen at 2560 × 720. It also runs in a browser on a second monitor. Everything runs locally on your Windows PC. No account sign-in or cloud service is required.
 
-## What's new in 1.1.0
+[**Download for Windows**](https://github.com/Kronnartist/Exile-EDGE/releases/latest/download/Exile-EDGE-Windows.zip) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Release notes](https://github.com/Kronnartist/Exile-EDGE/releases) · [Report an issue](https://github.com/Kronnartist/Exile-EDGE/issues)
 
-Open **Build** to import a leveling checklist. **Stats** tracks level times, act splits and logged deaths. Use **Plan** for route suggestions and boss previews, **Bonuses → Totals** to review verified upgrades, and **Artwork** to align or stitch your own map captures.
+![Act I map showing a highlighted route to Ogham Manor](docs/map.jpg)
 
-[See all dashboard screenshots](#screenshots) · [Build guide instructions](#build-guide)
+## What you can do
 
-**Upgrading from 1.0.0** — Close the old server window first. Extract the Windows ZIP into a new folder and copy your saved Artwork folder into it if needed. Run **Start Campaign.cmd** and refresh the widget. Browser storage stays with its original browser profile. Older manual checks are available under **Evidence** for review.
+| During your run | On the second screen |
+| --- | --- |
+| Find your next stop | **Plan** suggests the next area and up to three permanent rewards worth checking. |
+| Backtrack for a bonus | Filter **Bonuses** by act and status. Tap **Take me there** to highlight the route. |
+| Prepare for a boss | Preview mechanics and defenses. Recognized boss dialogue can open an encounter timer automatically. |
+| Check your progress | **Totals** adds up confirmed rewards such as Spirit, resistances and weapon set points. |
+| Follow your build | Import a checklist of gems, gear and passive goals. **Build** shows what’s due now and what’s coming up. |
+| Track leveling | **Stats** shows time per level, levels per hour, recorded deaths and act splits. |
 
-## Get started
+**How reliable is tracking?** The log records area changes, level-ups and some encounters and rewards. A boss speaking doesn’t prove a kill, and a kill doesn’t prove you collected the reward. Exile EDGE marks estimates as **Likely**. Review them under **Evidence**, confirm them manually or import compatible character data. Only confirmed bonuses count toward totals.
 
-1. Install [Node.js](https://nodejs.org/) 24 or newer on a Windows 11 PC. Extract the **Windows ZIP** to a writable folder. It includes the unsigned MapCapture helper. The GitHub source archive requires a separate helper build.
-2. Run **Start Campaign.cmd**. Leave the minimized server running. Open [the map](http://127.0.0.1:8792/map) in a browser, or use the widget below.
-3. Start the game and enter a campaign area. Choose **Follow** for automatic tracking. Tap a zone for directions, boss checks and rewards. Use **Quests** to review earlier stops.
-4. If the log is unavailable, close the server and set the path to your actual Client.txt before starting it again. For example, in Command Prompt in the extracted folder run
+## Quick start
+
+1. Install [Node.js 24 or newer](https://nodejs.org/) on Windows 11. No npm install is needed.
+2. Extract the [Windows ZIP](https://github.com/Kronnartist/Exile-EDGE/releases/latest/download/Exile-EDGE-Windows.zip) to a writable folder. It includes the unsigned MapCapture helper.
+3. Run **Start Campaign.cmd** and leave the minimized server running. Open [the campaign map](http://127.0.0.1:8792/map) if it doesn’t open automatically.
+4. Enter a campaign area in PoE 2 and tap **Follow**. Tap **Dashboard** to switch to the Vaal or Atlas view.
+
+### iCUE
+
+Add an **iFrame** widget to an empty XENEON EDGE page, expand it to the full display and enter `http://127.0.0.1:8792/widget`. If iCUE asks for HTML, paste this snippet.
+
+```html
+<iframe src="http://127.0.0.1:8792/widget" style="width:100%;height:100%;border:0"></iframe>
+```
+
+The widget remembers your last map or dashboard view. You can also open [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [Build](http://127.0.0.1:8792/widget#build) or [Stats](http://127.0.0.1:8792/widget#stats) directly. If iFrame is unavailable, use a fullscreen browser.
+
+<details>
+<summary>Game log unavailable?</summary>
+
+Close the server. In the extracted folder, open Command Prompt and run the following commands with the path to your own `Client.txt`.
 
 ```bat
 set "POE2_LOG=C:\Games\Path of Exile 2\logs\Client.txt"
 node server.cjs
 ```
 
-### iCUE
+Character identification may take until the next level-up. You can also select a matching history under **Evidence**.
 
-Add an iFrame widget to an empty XENEON EDGE page and size it to the full display. Use `http://127.0.0.1:8792/widget` or, if the field accepts HTML, paste
+</details>
 
-```html
-<iframe src="http://127.0.0.1:8792/widget" style="width:100%;height:100%;border:0"></iframe>
-```
+<details>
+<summary>Upgrading from 1.0.0?</summary>
 
-If the widget is unavailable, use the browser in fullscreen. The layout targets 2560 × 720. Atlas and Vaal themes are available on the map and guide.
+Close the previous server, extract the new Windows ZIP into a fresh folder and copy over your saved `Artwork` folder. Run **Start Campaign.cmd** and refresh iCUE. Use the same browser profile to retain local checks. Review older unassigned checks under **Evidence** before copying them to a character.
 
-### Progress and artwork
+</details>
 
-- The English game log supplies location, encounters and some reward notifications. Identity may require a level-up. Review estimates under **Evidence**. Visits and encounters alone cannot verify a kill or reward. Game updates may change objectives.
-- Switch profiles for different characters. Browser and iCUE storage can be separate. Import compatible character JSON with `passives.quest_stats` under **Evidence** if available.
-- Map Sync watches for the game window and processes captures locally. Pause it in **Capture** or start with `node server.cjs --paused`. Detection depends on resolution and English OCR support. A temporary game-window capture can contain UI or chat.
-- To use your own background, select an act and open **Artwork**. Choose an image or a synced World map, check the crop, align each waypoint and save. Explicitly saved images and waypoint positions go in the local Artwork folder. Keep private images out of bug reports.
-- The included map is an original schematic. Routes are suggested campaign sequences, not exact navigation inside randomized zones. Game textures and personal saves are excluded.
+## Screenshots
 
-## Build and test
+These examples use simulated data. Select an image to open the larger view.
 
-Run `.\Build-Capture.ps1` in PowerShell with a recent Windows SDK and .NET Framework 4.8 installed. Run `node test.cjs` for progression tests and `node verify.cjs` for both touch layouts with Chrome installed in its standard location. There are no npm dependencies.
+| Vaal dashboard | Atlas dashboard |
+| --- | --- |
+| [![Vaal theme](docs/Vaal.jpg)](docs/Vaal.jpg) | [![Atlas theme](docs/Atlas.jpg)](docs/Atlas.jpg) |
+| **Build guide** | **Leveling statistics** |
+| [![Build checklist](docs/Build.jpg)](docs/Build.jpg) | [![Stats chart](docs/Stats.jpg)](docs/Stats.jpg) |
+| **Route planner** | **Boss encounter** |
+| [![Campaign plan](docs/Plan.jpg)](docs/Plan.jpg) | [![Rudja preview](docs/Encounter.jpg)](docs/Encounter.jpg) |
 
-Campaign reference credit goes to [Path of Exile campaign guide](https://pathofexile.gg/campaign/). This independent fan project is unaffiliated with Grinding Gear Games and Corsair.
+### Confirmed campaign bonuses
 
-## Campaign tools
+![Permanent upgrade totals](docs/Totals.jpg)
 
-Open **Character** for the latest class, level, zone, act level range, estimated route coverage and checks still to verify. Session time is measured from the first area in the available log for the game process. Deaths only count recognized messages for the identified character. The log can be incomplete. New checks are stored per character and profile. Under **Evidence**, review older unassigned checks before copying them.
+## Using Exile EDGE
 
-**Bonuses** groups reward stops and separates confirmed from likely progress. Select **Take me there** to preview a route. **Focus** follows nearby waypoints and supports drag to pan when zoomed. Toggle fog or effects from **Character**.
+### Campaign map and encounters
 
-In **Artwork**, save a base World map, pan sideways in game at the same zoom and sync a second capture with at least half the original view visible. Tap **Stitch**. **Auto** opts into temporary updates for matching terrain. Review the preview and save explicitly to persist it. Blue markers only snap near existing pins. Adjust uncertain positions manually. No feature can guarantee an exact campaign state from incomplete game data.
+- **Character** shows your class, level, current zone and estimated route coverage. Toggle fog and effects here. **Focus** zooms toward nearby waypoints. Drag to pan.
+- **Quests** lists earlier stops to check. **Bonuses → Bosses** filters encounters by act and status. Confirm a highlighted objective to resume following your character, or tap **End route**.
+- **Plan → Preview boss** opens the encounter screen without changing progress. Toggle **Auto encounter** to control automatic switching. The timer starts at a matching dialogue line and closes on departure, defeat confirmation, a matching defeat message or three minutes of silence. Dialogue can occur outside combat, and some bosses have only general advice.
+- **Bonuses → Totals** separates flat and percentage effects. Estimates, unassigned imports and variable choice effects are excluded. Tap a stat to see its sources.
 
-Encounter references include [campaign defenses](https://guides-factory.com/guides/poe2-defences-guide) and [Act IV mechanics](https://www.poe-vault.com/poe2/guides/act-4-boss-guide). Where specific tactics are unavailable, the guide gives general preparation advice.
+### Map artwork and privacy
 
+The included maps are original campaign diagrams. Glowing paths suggest an order of areas. Randomized layouts inside each zone can vary.
 
-### Review a route
+**Map Sync** processes game-window captures locally. A temporary capture may include chat or game UI. Pause it under **Capture** or start with `node server.cjs --paused`. Recognition depends on resolution and English OCR support.
 
-Tap **Bonuses** and switch to **Bosses** to review a specific act. Filter by unchecked, likely or confirmed status. Encountered means a boss appeared in the log. It does not establish a kill. Tap **Take me there** to keep a specific objective highlighted. Confirm that objective to resume following your character, or tap **End route** at any time.
+<details>
+<summary>Use your own World Map artwork and stitch overlapping views</summary>
 
-The artwork editor supports undoing up to 50 recent pin moves before saving. If the act label is unreadable, automatic stitching only considers the displayed act with Auto enabled and requires matching terrain. Open **Artwork** to check the last match result.
+1. Select an act and open **Artwork**. Choose an image or synced World Map, check the crop, align the waypoints and save.
+2. Pan sideways in the game at the same zoom, leaving at least half of the original view visible. Sync again and tap **Stitch**.
+3. Review the preview. Blue markers snap only near existing pins. You can undo up to 50 pin moves before saving.
 
+**Auto** updates matching terrain in memory. If the act label is unreadable, the app checks the displayed act. Open **Artwork** to review the result and save explicitly to keep it.
 
-### Plan a route and preview a boss
+</details>
 
-Tap **Plan** on the map to see the suggested next area and up to three permanent reward checks. The planner prioritizes your current zone, then visited locations and earlier guide stops. Guide order is approximate, especially on branching routes. A suggestion does not prove a reward was missed.
+Under **Evidence**, you can import character JSON containing `passives.quest_stats`. Browser and iCUE storage can be separate. Keep your local `Artwork` and `Builds` folders, character exports and game logs out of public bug reports.
 
-**Plan → Preview boss** shows an encounter without changing progress. Automatic encounters are enabled by default. Toggle **Auto encounter** in Plan to change that setting. A fresh matching dialogue entry in the current area starts the timer. The panel closes when you leave, confirm a defeat, receive a matching defeat message or go three minutes without a matching line. The timer estimates time since dialogue. Recorded deaths require a recognized character and matching log entries. A dialogue line can appear outside combat, and silent bosses may require manual preview. Some bosses show general preparation tips.
-
-Under **Bonuses → Totals**, review confirmed effects across the campaign or choose an act first. Tap a stat to return to the relevant checklist. Flat life and percentage increases are separate. Counts exclude unassigned imports, estimated rewards and variable choice effects.
-
-Additional encounter references include [Rudja](https://www.poe2wiki.net/wiki/Rudja%2C_the_Dread_Engineer), [Act II mechanics](https://www.poe-vault.com/poe2/guides/act-2-boss-guide) and [Balbala](https://poe2.stratlore.com/en/bosses/balbala-the-traitor/).
-
-### Dashboard shortcuts
-
-Tap **Dashboard** at the top left of the map and **Map** on the dashboard to return. The plain [widget](http://127.0.0.1:8792/widget) remembers the last page chosen with those controls in the current browser or iCUE profile. To force a starting view, use [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [dashboard with saved theme](http://127.0.0.1:8792/widget#dashboard) or [map](http://127.0.0.1:8792/map).
 
 ### Build guide
 
@@ -107,18 +131,12 @@ The rate divides consecutive completed levels by their combined elapsed time. Th
 
 Act splits measure first entry to the next act. An asterisk marks an observed start partway through the act. The diamond indicates an open split. Returning to an earlier act does not reset it. The available log window and character identification limit what can be reconstructed.
 
-## Screenshots
+## Build and test
 
-These examples use simulated data. Select an image to open the larger view.
+The GitHub source archive requires a separate helper build. Install a recent Windows SDK and .NET Framework 4.8, then run `.\Build-Capture.ps1` in PowerShell. Run `node test.cjs` for progression and storage checks and `node verify.cjs` for both touchscreen layouts. The layout tests use Chrome in its standard Windows installation folder.
 
-| Vaal dashboard | Atlas dashboard |
-| --- | --- |
-| [![Vaal theme](docs/Vaal.jpg)](docs/Vaal.jpg) | [![Atlas theme](docs/Atlas.jpg)](docs/Atlas.jpg) |
-| **Build guide** | **Leveling statistics** |
-| [![Build checklist](docs/Build.jpg)](docs/Build.jpg) | [![Stats chart](docs/Stats.jpg)](docs/Stats.jpg) |
-| **Route planner** | **Boss encounter** |
-| [![Campaign plan](docs/Plan.jpg)](docs/Plan.jpg) | [![Rudja preview](docs/Encounter.jpg)](docs/Encounter.jpg) |
+## Credits
 
-### Confirmed campaign bonuses
+Exile EDGE is an independent fan project unaffiliated with Grinding Gear Games or Corsair.
 
-![Permanent upgrade totals](docs/Totals.jpg)
+Campaign and encounter references include the [campaign guide](https://pathofexile.gg/campaign/), [defense guide](https://guides-factory.com/guides/poe2-defences-guide), [Act II bosses](https://www.poe-vault.com/poe2/guides/act-2-boss-guide), [Act IV bosses](https://www.poe-vault.com/poe2/guides/act-4-boss-guide), [Rudja](https://www.poe2wiki.net/wiki/Rudja%2C_the_Dread_Engineer) and [Balbala](https://poe2.stratlore.com/en/bosses/balbala-the-traitor/).
