@@ -438,3 +438,50 @@ button.snap:active{filter:brightness(1.55)}
 #buildEditor textarea{display:block;resize:none;margin:2cqh 0;width:100%;height:47cqh;padding:2cqh;color:#f7e7ce;background:#090706;border:1px solid #ae8255;font:3cqh/1.35 Consolas,monospace}
 #buildEditor p{font:3cqh system-ui}
 #buildFeedback{font-size:2.85cqh}
+
+/* Keep saved terrain at its own aspect ratio and keep tint off the image. */
+#map.gameArt #network:after,#map.gameArt #atlasGrid:before,#map.gameArt #atlasGrid:after,#map.gameArt #bezel{display:none}
+#map.gameArt[data-layer=original] #network .trails,
+#map.gameArt[data-layer=original] #network button>*,
+#map.gameArt[data-layer=route] #network button:not(.here,.destination,[aria-pressed=true],:hover,:focus-visible)>*{display:none}
+#map.gameArt[data-layer=original] #network button{outline:none}
+#map.gameArt[data-layer=original] #network button:focus-visible{outline:1px solid #ffda95}
+#map.gameArt[data-layer=route] #network .seals,
+#map.gameArt[data-layer=route] #network .portal,
+#map.gameArt[data-layer=route] #network .medal .player{display:none}
+#map.gameArt[data-layer=route] #network .medal{height:5.8cqh;width:5.8cqh;background:#0001;outline:0;border:.45cqh solid #ffd990;box-shadow:0 0 1.6cqh #eca531}
+#map.gameArt[data-layer=route] #network .here .medal{border-color:#9de4ff;box-shadow:0 0 1.8cqh #1bb9ff}
+#map.gameArt[data-layer=route] #network .caption{font-size:3cqh}
+#map #mapTabs button.hasMap{box-shadow:inset 0 -.45cqh #ffce76}
+#artLayers:not([hidden]){position:absolute;display:flex;top:13cqh;left:2cqh;z-index:5;gap:.6cqh}
+#map #artLayers button{font-size:3.1cqh;padding:1cqh 1.7cqh}
+#map #artLayers button[aria-pressed=true]{color:#301f12;background:linear-gradient(#f7db96,#b38e53)}
+#map.sideTools{--rail:46cqh;--margin:3cqh}
+#map.sideTools #mapHome,#map.sideTools #mapLeft,#map.sideTools #mapActions,#map.sideTools #mapTabs,#map.sideTools #artLayers,#map.sideTools #legend,#map.sideTools #county{width:var(--rail);display:grid;grid-template-columns:1fr 1fr;gap:1cqh}
+#map.sideTools #mapHome,#map.sideTools #mapLeft,#map.sideTools #mapTabs,#map.sideTools #county{left:var(--margin);transform:none}
+#map.sideTools #mapActions,#map.sideTools #artLayers,#map.sideTools #legend{right:var(--margin);left:auto}
+#map.sideTools #mapHome{top:3cqh;grid-template-columns:1.6fr 1fr}
+#map.sideTools #mapHome #gaps{grid-column:1/-1;white-space:normal;font-size:2.75cqh;line-height:1.08;padding:.4cqh}
+#map.sideTools #mapHome #toDashboard{font-size:3cqh;justify-content:center;padding:0}
+#map.sideTools #county{top:25cqh;display:block;background:none;color:#b59a74;box-shadow:none;border:0;border-block:1px solid #66502e;padding:1cqh}
+#map.sideTools #county #realm{color:#f0d5a3;font-size:4cqh}
+#map.sideTools #mapTabs{top:41cqh;bottom:auto;grid-template-columns:repeat(3,1fr);padding:0;border:0;background:none}
+#map.sideTools #mapTabs:before,#map.sideTools #mapTabs:after{display:none}
+#map.sideTools #mapTabs button{width:100%}
+#map.sideTools #mapLeft{bottom:3cqh}
+#map.sideTools #mapLeft button,#map.sideTools #mapActions button{height:10cqh;font-size:3cqh;padding:0}
+#map.sideTools #mapLeft #syncOpen,#map.sideTools #mapActions #review{grid-column:1/-1}
+#map.sideTools #worldTitle{left:auto;right:var(--margin);top:2cqh;width:var(--rail);transform:none}
+#map.sideTools #worldTitle .filigree,#map.sideTools #hideMap{display:none}
+#map.sideTools #worldTitle strong{background:none;border:0;box-shadow:none;color:#f1d299;text-shadow:none}
+#map.sideTools #artLayers{top:21cqh;grid-template-columns:1fr 1fr 1fr;gap:.25cqh}
+#map.sideTools #artLayers button{font-size:2.65cqh;padding:0}
+#map.sideTools #mapActions{top:35cqh}
+#map.sideTools #legend{bottom:3cqh;display:flex;flex-direction:column-reverse;align-items:stretch;gap:1.4cqh;padding:1.6cqh 0 0;border-bottom:none}
+#map.sideTools #legend #routeHint{white-space:normal;text-align:center;font-size:3cqh;line-height:1.12}
+#map.sideTools #detail,#map.sideTools #hero{z-index:9}
+
+#map.fitOriginal #atlasGrid{width:71%;height:71%;inset:14.5%}
+#map.fitOriginal{background:#0c0a09}
+#map.gameArt[data-layer=original] #network{transition:none}
+#map.sideTools #mapTabs button.hasMap{border-bottom-color:#ffdf8b}

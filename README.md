@@ -90,6 +90,8 @@ These examples use simulated data. Select an image to open the larger view.
 
 The included maps are original campaign diagrams. Glowing paths suggest an order of areas. Randomized layouts inside each zone can vary.
 
+Acts with saved artwork have three views. **Original** displays your image at its original proportions without added markers, fog or effects. **Route** adds the suggested path and destination. **Guide** displays the full set of interactive markers. On narrower images the controls move into the unused side margins. Select **Artwork** on an act to add your own map. Existing marks in a capture remain part of the image.
+
 **Map Sync** processes game-window captures locally. A temporary capture may include chat or game UI. Pause it under **Capture** or start with `node server.cjs --paused`. Recognition depends on resolution and English OCR support.
 
 <details>

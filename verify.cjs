@@ -223,9 +223,24 @@ async function exercise(){
  $('buildText').value='Test guide\n5 | Gem | Example\n21 | Gear | Upgrade';click('buildSave');await settle();
  if($('buildEditor').open||$('buildName').textContent!=='Test guide'||!$('buildUpcoming').textContent.includes('Upgrade'))errors.push('guide update');
  click('buildTheme');fit('buildView');click('buildClose');
+ const pic=document.createElement('canvas');pic.width=928;pic.height=380;
+ const g=pic.getContext('2d');g.fillStyle='#625031';g.fillRect(0,0,pic.width,pic.height);
+ for(let a=1;a<=6;a++){
+  window.installTestArt(a,pic);$('mapTabs').children[a-1].click();
+  click('artOriginal');
+  if(!$('map').classList.contains('sideTools')||getComputedStyle($('network').querySelector('.trails')).display!=='none'||$('network').querySelector('.mapMist'))errors.push('original layer '+a);
+  const p=$('network').querySelector('canvas').getContext('2d').getImageData(1000,300,1,1).data;
+  if(p[0]!==98||p[1]!==80||p[2]!==49)errors.push('terrain color');
+  for(const id of ['mapHome','mapActions','artLayers','mapTabs','mapLeft','legend'])fit(id);
+  click('artRoute');$('network').querySelectorAll('button')[3].click();
+  if(!$('map').classList.contains('inspect')||!$('network').querySelector('.stream'))errors.push('interactive route '+a);
+  click('fold');click('artGuide');
+  if(getComputedStyle($('network').querySelector('.medal')).display==='none')errors.push('guide icons');
+ }
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
-fs.writeFileSync(file,html.replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));
+const chart=fs.readFileSync('campaign.js','utf8').replace('skin(linkedTheme());poll();','window.installTestArt=(a,image)=>artwork[a]={canvas:mountTerrain(image)};skin(linkedTheme());poll();');
+fs.writeFileSync(file,html.replace('<script src="campaign.js"></script>',()=>'<script>'+chart+'</script>').replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));
 try{
 for(const size of ['2560,720','1707,480']){
 const r=require('child_process').spawnSync('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless','--no-first-run','--disable-gpu','--disable-background-networking','--user-data-dir='+require('os').tmpdir()+'/edge-check-'+Date.now(),'--window-size='+size,'--virtual-time-budget=30000','--dump-dom',require('url').pathToFileURL(path.resolve(file)).href],{encoding:'utf8',windowsHide:true,timeout:45000});

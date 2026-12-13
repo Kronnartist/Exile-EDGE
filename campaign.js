@@ -766,7 +766,7 @@ function drawMap(){
  const target=routeGoal||pinned&&selected!==here?routes[selected]:detour?.r||step.target;
  $('map').classList.toggle('inspect',inspecting);
  $('map').classList.toggle('allNames',namesOn);
- $('map').classList.toggle('showMissed',missedOn);
+ $('map').classList.toggle('showMissed',missedOn&&(!artwork[mapAct]||artLayer==='guide'));
  show('review','Quests · '+checks.length);
  show('actRoman','Act '+romans[mapAct-1]);
  const unchecked=checks.filter(o=>o.r.act===mapAct);
@@ -776,6 +776,14 @@ function drawMap(){
  const links=mapLinks(mapAct,list.length);
  const side=[here,selected].find(i=>routes[i]?.side&&routes[i].act===mapAct);
  const art=artwork[mapAct];
+ const map=$('map');
+ map.classList.toggle('gameArt',!!art);
+ map.classList.toggle('sideTools',!!art&&(art.canvas.dataset.rails==='yes'||artLayer==='original'));
+ map.classList.toggle('fitOriginal',!!art&&art.canvas.dataset.rails!=='yes'&&artLayer==='original');
+ map.dataset.layer=art?artLayer:'guide';
+ $('artLayers').hidden=!art;
+ for(const button of $('artLayers').children)button.setAttribute('aria-pressed',button.id.toLowerCase()==='art'+artLayer);
+ $('focusMap').disabled=!!art&&artLayer==='original';
  const points=(art?.pins||layouts[mapAct]).map(([x,y])=>[x,y]);
  if(side!=null&&!art)points.forEach(p=>p[1]=p[1]*.82+12);
  const local=list.indexOf(routes[here]),to=list.indexOf(target);
@@ -804,6 +812,7 @@ function drawMap(){
    const [x,y]=points[a],[u,v]=points[b];
    const bend=mapAct===1&&a===7&&b===8?-.10:(k%2?1:-1)*.18,dx=u-x,dy=v-y;
    const line='M'+x+' '+y+' C'+[x+dx*.34-dy*bend,y+dy*.34+dx*bend,u-dx*.32+dy*bend,v-dy*.32-dx*bend,u,v].join(' ');
+   if(!hot&&art&&artLayer!=='guide')return '';
    if(!hot)return path(line,'#d1b584',1,'opacity=".12" stroke-dasharray="2 6"');
    const c='#ffc252';
    return path(line,'#130e08',13)+path(line,c,12,'class="shine"')+path(line,c,6)+path(line,'#fffde4',3.8,'class="stream'+(reverse?' reverse':'')+'"')+
@@ -864,6 +873,8 @@ function drawMap(){
  for(let a=1;a<=6;a++){
    const b=document.createElement('button');b.textContent=romans[a-1];b.setAttribute('aria-label','Act '+a);b.setAttribute('aria-pressed',a===mapAct);
    b.onclick=()=>{mapAct=a;selected=routes[here]?.act===a?here:routes.findIndex(r=>r.act===a);pinned=here!==selected;inspecting=false;drawMap()};
+   b.classList.toggle('hasMap',!!artwork[a]);
+   b.title='Act '+a+(artwork[a]?' · Game artwork':' · Campaign chart · Add your map under Artwork');
    $('mapTabs').append(b)
  }
  $('locate').disabled=here<0&&!routeGoal;
@@ -1040,8 +1051,8 @@ function drawWorld(refocus=false){
 }
 const romans=['I','II','III','IV','V','VI'];
 let namesOn=false,missedOn=false;
-$('names').onclick=()=>{namesOn=!namesOn;$('names').setAttribute('aria-pressed',namesOn);drawMap()};
-$('gaps').onclick=()=>{missedOn=!missedOn;$('gaps').setAttribute('aria-pressed',missedOn);drawMap()};
+$('names').onclick=()=>{if(artwork[mapAct]&&artLayer!=='guide'){artLayer='guide';namesOn=false;save('artLayer',artLayer)}namesOn=!namesOn;$('names').setAttribute('aria-pressed',namesOn);drawMap()};
+$('gaps').onclick=()=>{if(artwork[mapAct]&&artLayer!=='guide'){artLayer='guide';missedOn=false;save('artLayer',artLayer)}missedOn=!missedOn;$('gaps').setAttribute('aria-pressed',missedOn);drawMap()};
 $('fold').onclick=()=>{inspecting=false;drawMap()};
 $('network').onclick=e=>{if(!e.target.closest('button')&&inspecting){inspecting=false;drawMap()}};
 // Fragment links also work in the existing iCUE widget, without restarting the helper.
@@ -1087,23 +1098,31 @@ $('guideMap').onclick=()=>{
 $('locate').onclick=()=>{routeGoal=null;panned=false;pinned=false;inspecting=false;drawMap()};
 $('toDashboard').onclick=$('hideMap').onclick=dashboard;
 $('view').onclick=()=>{dashboard();choose(selected)};
+let artLayer=['original','route','guide'].includes(read('artLayer'))?read('artLayer'):'route';
+function setLayer(layer){
+ artLayer=layer;save('artLayer',layer);panned=false;
+ if(layer!=='guide'){
+  missedOn=namesOn=false;
+  $('names').setAttribute('aria-pressed',false);$('gaps').setAttribute('aria-pressed',false)
+ }
+ if(layer==='original'){inspecting=false;$('hero').hidden=true}
+ drawMap()
+}
+$('artOriginal').onclick=()=>setLayer('original');
+$('artRoute').onclick=()=>setLayer('route');
+$('artGuide').onclick=()=>setLayer('guide');
 const artwork={},artDialog=$('artDialog'),preview=$('artPreview'),zone=$('artZone');
 let draft,revision=0;
 function mountTerrain(image){
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
  canvas.width=2560;canvas.height=720;
  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height,s=Math.min(2560/w,720/h);
- c.filter='blur(32px) brightness(.48)';
- c.drawImage(image,-80,-80,2720,880);c.filter='none';
- const x=(2560-w*s)/2,y=(720-h*s)/2;
- c.drawImage(image,x,y,w*s,h*s);
- if(x>1){
-  for(const [edge,d] of [[x,1],[2560-x,-1]]){
-   const g=c.createLinearGradient(edge-45*d,0,edge+65*d,0);
-   g.addColorStop(0,'transparent');g.addColorStop(.4,'#100b08ce');g.addColorStop(1,'transparent');
-   c.fillStyle=g;c.fillRect(edge-45*d,0,110*d,720)
-  }
- }
+ const dw=Math.round(w*s),dh=Math.round(h*s);
+ const x=Math.round((2560-dw)/2),y=Math.round((720-dh)/2);
+ canvas.dataset.rails=x>=350?'yes':'no';
+ c.fillStyle='#0c0a09';c.fillRect(0,0,2560,720);
+ c.imageSmoothingQuality='high';
+ c.drawImage(image,x,y,dw,dh);
  return canvas
 }
 async function refreshArt(){
@@ -1122,7 +1141,7 @@ async function refreshArt(){
  if(id!==revision)return;
  const prev=artwork[mapAct];
  info.forEach((item,a)=>{if(!item)delete artwork[a];else if(changes[a])artwork[a]=changes[a]});
- if(prev!==artwork[mapAct]&&$('map').open)drawMap()
+ if($('map').open&&(prev!==artwork[mapAct]||changes.some(Boolean)))drawMap()
 }
 function paintArt(){
  const c=preview.getContext('2d');
@@ -1148,7 +1167,7 @@ $('artOpen').onclick=()=>{
  draft={act,undo:[],canvas:art?.canvas,source:art?.source,image:art?.image,version:art?.version,pins:structuredClone(art?.pins||layouts[act])};
  show('artTitle','Act '+romans[act-1]+' · Artwork');
  zone.replaceChildren(...routes.filter(r=>r.act===act&&!r.side).map((r,i)=>new Option((i+1)+' · '+r.name,i)));
- show('artNote','Select a waypoint and tap its position. Saving shares this act across local widgets.');
+ show('artNote',art?'Select a waypoint and tap its position. Saving shares this act across local widgets.':'No game artwork saved for this act. Sync its World map or choose your own image.');
  $('artSync').disabled=!raw.sync?.latest?.world;
  showLive();
  if(art?.live)show('artNote','Live stitched preview · Save locally to keep it.');
@@ -1359,19 +1378,19 @@ function decorateMap(net,list,points,local,to){
  const map=$('map');
  map.classList.toggle('quiet',!effectsOn);
  for(const [id,state] of [['focusMap',focusOn],['fog',fogOn],['effects',effectsOn]])$(id).setAttribute('aria-pressed',state);
- const key=[mapAct,local,to,focusOn].join('/');
+ const key=[mapAct,local,to,focusOn,map.dataset.layer].join('/');
  if(cameraKey!==key)panned=false;
  if(cameraKey.split('/')[0]!==String(mapAct)&&effectsOn&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
    $('atlasGrid').animate([{opacity:.52},{opacity:1}],{duration:380});
  cameraKey=key;
  if(!panned){
   const a=points[local]||points[to],b=points[to]||a;
-  scale=focusOn&&a?Math.min(1.55,1140/(Math.abs(a[0]-b[0])||1),290/(Math.abs(a[1]-b[1])||1)):1;
+  scale=focusOn&&map.dataset.layer!=='original'&&a?Math.min(1.55,1140/(Math.abs(a[0]-b[0])||1),290/(Math.abs(a[1]-b[1])||1)):1;
   scale=Math.max(1,scale);
   cx=a?(50-(a[0]+b[0])/36)*scale:0;cy=a?(50-(a[1]+b[1])/10.4)*scale:0;
   moveCamera()
  }
- if(fogOn){
+ if(fogOn&&!artwork[mapAct]){
   const mist=document.createElement('canvas');mist.width=900;mist.height=260;
   const c=mist.getContext('2d');c.fillStyle='rgba(5,8,15,.38)';c.fillRect(0,0,900,260);
   c.globalCompositeOperation='destination-out';
@@ -1551,6 +1570,7 @@ function drawTotals(){
 $('sumOpen').onclick=()=>{drawTotals();$('sumPanel').showModal()};
 $('sumClose').onclick=()=>$('sumPanel').close();
 function navigateObjective(o){
+ if(artLayer==='original'&&artwork[o.r.act])artLayer='route';
  $('hero').hidden=true;mapAct=o.r.act;selected=o.index;pinned=true;inspecting=true;
  routeGoal=verified(o.key)?null:{owner:checkKey(),index:o.index,key:o.key,name:o.name};
  drawMap()
