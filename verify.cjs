@@ -4,6 +4,9 @@ const file='campaign-test.tmp.html';
 async function exercise(){
  const errors=[],click=id=>document.getElementById(id).click();
  let total=0;
+ for(const [pathname,hash,expected] of [['/widget','','dashboard'],['/map','','map'],['/','','map'],['/widget','#map','map'],['/map','#vaal','dashboard'],['/widget','#atlas','dashboard']]){
+   if(window.testStartView({pathname,hash})!==expected)errors.push('start view '+pathname+hash);
+ }
  const previous=window.fetch;
  const testLog={ok:true,zone:'Freythorn',level:11,className:'Duelist',sync:{status:'matched',active:true,latest:{at:123,act:1,zones:[2,10,11]}}};
  const jpg=await fetchFixture();
@@ -267,7 +270,7 @@ async function exercise(){
  }
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
-const chart=fs.readFileSync('campaign.js','utf8').replace('skin(linkedTheme());poll();','window.matchFixture=alignedAct;window.scanFixture=scanSkulls;window.installTestArt=(a,image)=>artwork[a]={canvas:mountTerrain(image)};skin(linkedTheme());poll();');
+const chart=fs.readFileSync('campaign.js','utf8').replace('skin(linkedTheme());poll();','window.testStartView=startView;window.matchFixture=alignedAct;window.scanFixture=scanSkulls;window.installTestArt=(a,image)=>artwork[a]={canvas:mountTerrain(image)};skin(linkedTheme());poll();');
 fs.writeFileSync(file,html.replace('<script src="campaign.js"></script>',()=>'<script>'+chart+'</script>').replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));
 try{
 for(const size of ['2560,720','1707,480']){

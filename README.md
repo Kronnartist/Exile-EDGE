@@ -42,7 +42,14 @@ Add an **iFrame** widget to an empty XENEON EDGE page, expand it to the full dis
 <iframe src="http://127.0.0.1:8792/widget" style="width:100%;height:100%;border:0"></iframe>
 ```
 
-The widget remembers your last map or dashboard view. You can also open [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [Build](http://127.0.0.1:8792/widget#build) or [Stats](http://127.0.0.1:8792/widget#stats) directly. If iFrame is unavailable, use a fullscreen browser.
+For two iCUE pages, use a different address on each. Reloading restores that page’s starting view, even after you switch screens inside the app.
+
+| Page | Local address | Opens with |
+| --- | --- | --- |
+| Dashboard | http://127.0.0.1:8792/widget | Your Atlas or Vaal theme, level and current objective |
+| Map | http://127.0.0.1:8792/map | Interactive map with the overview panels by default |
+
+You can also open [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [Build](http://127.0.0.1:8792/widget#build) or [Stats](http://127.0.0.1:8792/widget#stats) directly. If iFrame is unavailable, use a fullscreen browser.
 
 <details>
 <summary>Game log unavailable?</summary>

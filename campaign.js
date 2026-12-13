@@ -1184,19 +1184,15 @@ $('gaps').onclick=()=>{if(artwork[mapAct]&&artLayer!=='guide'){artLayer='guide';
 $('fold').onclick=()=>{inspecting=false;drawMap()};
 $('network').onclick=e=>{if(!e.target.closest('button')&&inspecting){inspecting=false;drawMap()}};
 // Fragment links also work in the existing iCUE widget, without restarting the helper.
-function startView(){
- if(['#vaal','#atlas','#dashboard'].includes(location.hash))return 'dashboard';
- if(location.hash==='#map'||location.pathname==='/map')return 'map';
- return location.pathname==='/widget'&&read('widgetPage')==='dashboard'?'dashboard':'map'
-}
-function rememberView(view){
- if(location.pathname==='/widget'&&!location.hash)save('widgetPage',view)
+function startView({pathname,hash}=location){
+ if(['#vaal','#atlas','#dashboard'].includes(hash))return 'dashboard';
+ if(hash==='#map')return 'map';
+ return pathname==='/widget'?'dashboard':'map'
 }
 function dashboard(){
- $('map').close();$('hero').hidden=true;rememberView('dashboard')
+ $('map').close();$('hero').hidden=true
 }
 function dashboardMap(){
- rememberView('map');
  if(routeGoal&&routeGoal.owner===checkKey()&&!verified(routeGoal.key)){
    selected=routeGoal.index;pinned=true;inspecting=false;mapAct=routes[selected].act;
    $('map').open=true;drawMap()
