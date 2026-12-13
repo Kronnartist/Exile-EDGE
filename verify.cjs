@@ -183,12 +183,18 @@ async function exercise(){
  Object.assign(testLog,{encounters:{[key]:'2000/01/01 10:10:10'},notifications:[],deaths:2,displayName:'Fixture'});
  window.fetch=async()=>({ok:true,json:async()=>testLog});
  await tick();if(!$('fight').hidden)errors.push('stale encounter');
+ testLog.levelUps=[{at:'2026/12/12 10:00:00',level:10,deaths:0},{at:'2026/12/12 10:15:00',level:11,zone:'Freythorn',deaths:1}];
+ testLog.actEntries={1:{at:'2026/12/12 10:00:00',zone:'Freythorn'}};
+ click('heroOpen');click('heroPace');await tick();fit('pace');fit('paceColumns');
+ if($('pace').hidden||!$('paceRate').textContent.includes('4.00')||!$('paceReadout').textContent.includes('15:00'))errors.push('level pace');
+ click('paceTheme');fit('pace');click('paceTheme');
  testLog.encounters[key]=stamp();await tick();
  if($('fight').hidden||$('fightDone').hidden||!$('fightName').textContent.includes('Mists'))errors.push('new encounter');
  testLog.deaths++;testLog.encounters[key]=stamp();await tick();
  if(!$('fightClock').textContent.includes('1 death logged'))errors.push('death counter '+$('fightClock').textContent);
  testLog.notifications.push({kill:'King in the Mists',zone:'Freythorn',at:stamp(),label:'Defeated King in the Mists'});await tick();
  if(!$('fight').hidden||!$('count').textContent.includes('0/6'))errors.push('defeat is separate from bonus');
+ if($('pace').hidden)errors.push('return to stats');click('paceClose');click('heroClose');
  testLog.zone='Mawdun Mine';testLog.encounters['Mawdun Quarry|Rudja']=stamp();await tick();
  if($('fight').hidden||$('fightName').textContent!=='Rudja')errors.push('mine');
  testLog.zone='Ardura Caravan';await tick();

@@ -414,3 +414,17 @@ function suggestedRewards(index,done,log){
  }).sort((a,b)=>a.rank-b.rank||a.distance-b.distance)
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{permanentStats,suggestedRewards});
+
+function levelingPace(events=[]){
+ const rows=[];
+ let elapsed=0;
+ for(let i=1;i<events.length;i++){
+  const a=events[i-1],b=events[i];
+  const duration=Date.parse(b.at.replaceAll('/','-').replace(' ','T'))-Date.parse(a.at.replaceAll('/','-').replace(' ','T'));
+  if(b.level!==a.level+1||!(duration>0))continue;
+  rows.push({level:b.level,zone:b.zone,at:b.at,duration,deaths:Math.max(0,b.deaths-a.deaths)});
+  elapsed+=duration
+ }
+ return {rows,rate:elapsed?3600000*rows.length/elapsed:null}
+}
+if(typeof module!=='undefined')module.exports.levelingPace=levelingPace;

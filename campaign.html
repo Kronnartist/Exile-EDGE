@@ -73,7 +73,7 @@ footer .flex{gap:2cqh}
 <body><main id="screen">
 <svg id="sky" viewBox="0 0 2560 720"></svg>
 <header><h1><svg class="logo" viewBox="0 0 60 60" fill="none" stroke="currentColor"><path d="M30 1 55 30 30 59 5 30Z M1 30H59M30 0V60 M30 10 38 30 30 50 22 30Z"/><circle cx="30" cy="30" r="17"/><path d="M30 17 34 30 30 43 26 30Z" fill="currentColor"/></svg>EXILE EDGE</h1>
-<nav><button id="atlas">Atlas</button><button id="vaal">Vaal</button></nav>
+<nav><button id="atlas">Atlas</button><button id="vaal">Vaal</button><button id="levelStats">Stats</button></nav>
 <div class="flex"><small><span id="status">Connecting</span></small><button id="full" aria-label="Toggle fullscreen">⛶</button></div></header>
 <section class="left">
 <div class="heading" id="act"></div>
@@ -81,7 +81,7 @@ footer .flex{gap:2cqh}
 <p id="task"></p>
 <div class="flex"><button id="back">‹ Prev</button><button id="openMap">Map</button><button id="guideMap">Guide</button><button id="browse">Route</button><button id="forward">Next ›</button></div>
 </section>
-<div id="clockFace"><svg id="sigil" viewBox="0 0 1000 540"></svg><div id="timer"><small id="state">Last level</small><span class="number" id="time">—</span><h3 id="tier"></h3></div></div>
+<div id="clockFace"><svg id="sigil" viewBox="0 0 1000 540"></svg><div id="timer" role="button" tabindex="0" aria-label="Show leveling statistics"><small id="state">Last level</small><span class="number" id="time">—</span><h3 id="tier"></h3></div></div>
 <section class="right">
 <div class="heading" id="label"></div>
 <h2 id="bonus"></h2>
@@ -100,7 +100,7 @@ footer .flex{gap:2cqh}
 <div id="mapTabs"></div>
 <div id="mapLeft"><button id="planOpen">Plan</button><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="syncOpen">Capture</button></div>
 <div id="legend"><button id="locate">Follow</button><small id="routeHint"></small></div>
-<aside id="hero" hidden><div><button id="heroClose">×</button><h3 id="heroName"></h3></div><p id="heroClass"></p><div id="heroStats"></div><p id="heroNext"></p><div id="heroTools"><button id="fog">Fog</button><button id="effects">Effects</button><button id="heroBonus">Bonuses</button><button id="heroBoss">Bosses</button></div><small>Blue · current　 White · unseen　 Violet · trial<br>Red · check boss　 Gold · reward　 Green · confirmed</small></aside>
+<aside id="hero" hidden><div><button id="heroClose">×</button><h3 id="heroName"></h3></div><p id="heroClass"></p><div id="heroStats"></div><p id="heroNext"></p><div id="heroTools"><button id="fog">Fog</button><button id="effects">Effects</button><button id="heroBonus">Bonuses</button><button id="heroBoss">Bosses</button><button id="heroPace">Stats</button></div><small>Blue · current　 White · unseen　 Violet · trial<br>Red · check boss　 Gold · reward　 Green · confirmed</small></aside>
 <div id="detail"><button id="fold" aria-label="Close area">×</button><small id="where"></small><h3 id="place"></h3><p id="directions"></p><small id="prize"></small><div id="checklist"></div><div id="fieldNotes"></div><button id="view">Open guide</button></div>
 </dialog>
 <dialog id="audit"><article><h3>Earlier stops to check</h3><button id="exitAudit">Close ×</button></article><p>Based on route order and logged visits. Confirm each kill and reward separately. Tap a zone to trace its route.</p><div id="filters"></div><div id="pending"></div></dialog><dialog id="sources"><article><h3 id="sourceTitle">Character evidence</h3><button id="closeSources">Close ×</button></article>
@@ -135,6 +135,17 @@ footer .flex{gap:2cqh}
  <div class="panelBar"><h3>Permanent bonuses</h3><span id="sumScope"></span><button id="sumClose">Close ×</button></div>
  <div id="sumStats"></div><p id="sumNote"></p>
 </dialog>
+<div id="pace" hidden role="region" aria-label="Leveling statistics">
+ <div class="paceBar"><h3>Leveling</h3><span id="paceTitle"></span><button id="paceClose">Back ×</button></div>
+ <div id="paceColumns">
+  <div id="paceNow"><small id="paceLabel">Current level</small><strong id="paceTime"></strong><span id="paceZone"></span>
+   <div id="paceNumbers"></div>
+  </div>
+  <div id="paceHistory"><div class="paceBar"><h3>Level times</h3><span id="paceRate"></span></div><div id="paceBars"></div><p id="paceReadout"></p></div>
+  <div id="paceActs"><h3>Act splits</h3><div id="paceRows"></div></div>
+ </div>
+ <div class="paceBar"><span id="paceNote"></span><button id="paceTheme">Theme</button></div>
+</div>
 <div id="fight" hidden role="region" aria-label="Boss encounter">
  <div class="panelBar"><b id="fightMode"></b><span id="fightArea"></span><button id="fightExit">Back to map ×</button></div>
  <div id="arena">

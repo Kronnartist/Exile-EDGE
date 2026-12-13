@@ -28,6 +28,7 @@ function parse(state,line){
    }
    if(state.pid!==pid||area[2]==='G1_1'){
      state.sessionStart=at;state.deaths=0;delete state.displayName;
+     state.levelUps=[];state.actEntries={};
    }
    state.pid=pid;state.loading=true;state.areaLevel=+area[1];
    state.town=/town/i.test(area[2]);
@@ -38,7 +39,14 @@ function parse(state,line){
  if(scene&&state.loading&&pid===state.pid&&!/^(?:\(.*\)|Act \d+|Atlas)$/i.test(scene[1])){
    state.zone=scene[1];state.at=at;state.loading=false;
    const {routes,lookup}=require('./route.js'),place=routes[lookup(state.zone)];
-   if(place){state.arrivals??={};state.arrivals[place.name]=at}
+   if(place){
+     state.arrivals??={};state.arrivals[place.name]=at;
+     if(!place.side){
+       state.actEntries??={};
+       const highest=Math.max(0,...Object.keys(state.actEntries).map(Number));
+       if(place.act>highest)state.actEntries[place.act]={at,zone:place.name,deaths:state.deaths||0};
+     }
+   }
    if(!state.town)state.previous=state.zone;
    if(!state.side&&!state.town){
      if(state.field!==state.zone)state.priorField=state.field;
@@ -67,7 +75,14 @@ function parse(state,line){
        state.notifications=[...prior.notifications,...state.notifications||[]].slice(-60);
      }
    }
-   if(state.identity&&state.identity!==identity){state.sessionStart=at;state.deaths=0}
+   if(state.identity&&state.identity!==identity){
+     state.sessionStart=at;state.deaths=0;state.levelUps=[];state.actEntries={}
+   }
+   state.levelUps??=[];
+   if(state.levelUps.at(-1)?.level!==+level[2]){
+     state.levelUps.push({level:+level[2],at,zone:state.loading?null:state.zone,deaths:state.deaths||0});
+     if(state.levelUps.length>100)state.levelUps.shift()
+   }
    state.displayName=msg.slice(2,msg.lastIndexOf(' (')).trim();
    state.identity=identity;
    state.level=+level[2];state.className=level[1];state.levelAt=at;

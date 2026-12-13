@@ -141,6 +141,7 @@ function render(){
  rebuild();if($('sources').open)evidencePanel();
  if($('ledger').open)drawLedger();
  if($('sumPanel').open)drawTotals();
+ if(!$('pace').hidden)drawPace();
  if($('journey').open)drawJourney();
  checkEncounter();
  if($('syncPanel').open)drawWorld();
@@ -415,6 +416,7 @@ async function poll(){
  // Capture timestamps change while the World map is open. They do not change campaign progress.
  const {sync,...campaign}=raw;
  const key=JSON.stringify(campaign);if(last!==key){render();last=key}
+ if(first&&location.hash==='#stats')openPace();
  if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open&&startView()==='map')openPlanner();
  first=false;syncUI();
  setTimeout(poll,1000);
@@ -1064,6 +1066,8 @@ function linkedTheme(){
 }
 window.addEventListener('hashchange',()=>{
  if(!['/map','/widget','/'].includes(location.pathname))return;
+ if(location.hash==='#stats'){openPace();return}
+ $('pace').hidden=true;
  if(location.hash==='#vaal'||location.hash==='#atlas')skin(linkedTheme());
  if(startView()==='map')dashboardMap();else dashboard()
 });
@@ -1604,7 +1608,7 @@ function openFight(o,live,stamp){
  show('fightReward',o.r.bonus||'Campaign progress');
  show('fightTask',o.r.task);
  $('fightDone').hidden=!live;$('fightNext').hidden=live;
- show('fightExit',$('map').open?'Back to map ×':'Back to guide ×');
+ show('fightExit',!$('pace').hidden?'Back to stats ×':$('map').open?'Back to map ×':'Back to guide ×');
  $('fight').hidden=false;tickFight()
 }
 function tickFight(){
@@ -1648,6 +1652,68 @@ $('fightDone').onclick=()=>{
  save(checkKey(),JSON.stringify([...manual]));render()
 };
 setInterval(tickFight,1000);
+
+let highlightLevel=null,paceSession='';
+function elapsedText(ms){
+ if(!Number.isFinite(ms)||ms<0)return '—';
+ const seconds=Math.floor(ms/1000),pad=x=>String(x).padStart(2,'0');
+ return (seconds>=3600?Math.floor(seconds/3600)+':':'')+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60)
+}
+function tickPace(){
+ if($('pace').hidden)return;
+ const since=stamp=>stamp?elapsedText(Date.now()-logTime(stamp)):'—';
+ show('paceTime',since(raw.levelAt));
+ show('paceSession',since(raw.sessionStart));
+ const live=$('paceActive');
+ if(live)live.textContent=live.dataset.prefix+since(live.dataset.start)
+}
+function drawPace(){
+ const session=checkKey()+'-'+raw.sessionStart;
+ if(session!==paceSession){highlightLevel=null;paceSession=session}
+ const {rows,rate}=levelingPace(raw.levelUps);
+ show('paceTitle',[raw.displayName||connected?.name||'Profile '+profile,log.className,log.level?'Level '+log.level:null].filter(Boolean).join('  ·  '));
+ show('paceLabel',raw.level?'Time since level '+raw.level:'Awaiting level-up');
+ show('paceZone',raw.loading?'Travelling':raw.zone||'No area recorded');
+ show('paceRate',rate?rate.toFixed(2)+' levels / hour':'Need two level-ups');
+ show('paceNote',!raw.ok?'Game log unavailable': 'Elapsed time includes breaks. Rate uses full levels. * Partial act · first logged area was not the start.');
+ show('paceTheme',document.body.classList.contains('vaal')?'Atlas':'Vaal');
+ $('paceNumbers').replaceChildren(...[
+  ['Session','—','paceSession'],['Deaths',raw.displayName?raw.deaths??0:'—'],['Area level',raw.areaLevel??'—'],['Level-ups',raw.levelUps?.length??0]
+ ].map(([label,value,id])=>{
+  const box=document.createElement('div'),v=document.createElement('b');
+  if(id)v.id=id;v.textContent=value;box.append(label,v);return box
+ }));
+ const recent=rows.slice(-10),max=Math.max(1,...recent.map(row=>row.duration));
+ const current=recent.find(x=>x.at===highlightLevel)||recent.at(-1);
+ const bars=$('paceBars');
+ bars.replaceChildren(...recent.map(row=>{
+  const b=worldButton('',()=>{highlightLevel=row.at;drawPace()});
+  const fill=document.createElement('i'),label=document.createElement('span');
+  fill.style.height=(row.duration/max*80)+'%';label.textContent=row.level;b.append(fill,label);
+  b.setAttribute('aria-pressed',row===current);b.setAttribute('aria-label','Level '+row.level+' in '+elapsedText(row.duration));return b
+ }));
+ if(!current)bars.textContent='Your first full level interval will appear here.';
+ show('paceReadout',current?'Level '+(current.level-1)+' → '+current.level+'   ·   '+elapsedText(current.duration)+'   ·   '+(current.zone||'Unknown area')+'   ·   '+current.deaths+' '+(current.deaths===1?'death':'deaths'):'Tap a bar to inspect that level.');
+ const acts=raw.actEntries||{},latest=Math.max(0,...Object.keys(acts).map(Number));
+ $('paceRows').replaceChildren(...romans.map((roman,i)=>{
+  const a=i+1,row=document.createElement('div'),duration=document.createElement('b'),start=acts[a],end=acts[a+1];
+  const label=document.createElement('span');label.textContent='Act '+roman;
+  duration.textContent=start&&end?elapsedText(logTime(end.at)-logTime(start.at)):'—';
+  const partial=start&&start.zone!==chapter.find(r=>r.act===a)?.name?'* ':'';
+  if(a===latest&&start){duration.id='paceActive';duration.dataset.start=start.at;duration.dataset.prefix=partial}
+  else if(start&&end)duration.textContent=partial+duration.textContent;
+  row.append(label,duration);return row
+ }));
+ tickPace()
+}
+function openPace(){
+ $('pace').hidden=false;highlightLevel=null;drawPace()
+}
+$('levelStats').onclick=$('heroPace').onclick=$('timer').onclick=openPace;
+$('timer').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();openPace()}};
+$('paceClose').onclick=()=>$('pace').hidden=true;
+$('paceTheme').onclick=()=>skin(!document.body.classList.contains('vaal'));
+setInterval(tickPace,1000);
 
 skin(linkedTheme());poll();
 })();

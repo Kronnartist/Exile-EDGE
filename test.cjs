@@ -155,3 +155,29 @@ assert.ok(!checks.some(x=>x.r.name==='Freythorn'||x.r.act>2));
 assert.deepEqual(suggestedRewards(-1,new Set(),{}),[]);
 console.log('Bonus totals and route priority passed');
 
+
+const {levelingPace}=require('./route.js');
+const run={};
+function sessionLine(minute,msg,pid=321){parse(run,'2026/12/13 10:'+minute+':00 10 abc [INFO Client '+pid+'] '+msg)}
+sessionLine('01','Generating level 4 area "G1_2"');
+sessionLine('01','[SCENE] Set Source [Clearfell]');
+sessionLine('02',': Test (Ranger) is now level 4');
+sessionLine('04',': Test has been slain.');
+sessionLine('12',': Test (Ranger) is now level 5');
+sessionLine('12',': Test (Ranger) is now level 5');
+sessionLine('15','Generating level 15 area "G2_1"');
+sessionLine('15','[SCENE] Set Source [Vastiri Outskirts]');
+sessionLine('16','Generating level 4 area "G1_2"');
+sessionLine('16','[SCENE] Set Source [Clearfell]');
+assert.equal(run.actEntries[1].at,'2026/12/13 10:01:00');
+assert.equal(run.actEntries[2].at,'2026/12/13 10:15:00');
+const summary=levelingPace(run.levelUps);
+assert.equal(summary.rate,6);assert.equal(summary.rows.length,1);assert.equal(summary.rows[0].deaths,1);
+sessionLine('17',': Test (Ranger) is now level 7');
+assert.equal(levelingPace(run.levelUps).rows.length,1);
+sessionLine('18',': Second (Ranger) is now level 12');
+assert.equal(run.levelUps.length,1);assert.equal(levelingPace(run.levelUps).rate,null);
+assert.deepEqual(run.actEntries,{});
+sessionLine('19','Generating level 15 area "G2_1"',654);
+assert.equal(run.levelUps.length,0);
+console.log('Level timings, act revisits and session boundaries passed');

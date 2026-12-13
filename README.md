@@ -73,3 +73,11 @@ Additional encounter references include [Rudja](https://www.poe2wiki.net/wiki/Ru
 ### Dashboard shortcuts
 
 Tap **Dashboard** at the top left of the map and **Map** on the dashboard to return. The plain [widget](http://127.0.0.1:8792/widget) remembers the last page chosen with those controls in the current browser or iCUE profile. To force a starting view, use [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [dashboard with saved theme](http://127.0.0.1:8792/widget#dashboard) or [map](http://127.0.0.1:8792/map).
+
+### Leveling pace
+
+Open [Stats](http://127.0.0.1:8792/widget#stats), tap the level in the middle of the dashboard, or choose **Character → Stats** on the map. Tap any of the ten most recent bars to see how long that level took, the area at level-up and the deaths logged during that interval.
+
+The rate divides consecutive completed levels by their combined elapsed time. The first recorded level, skipped levels and unfinished intervals do not contribute. Times include breaks and windows when the game is idle. The timer keeps running from the log timestamp until a new session starts. The app does not infer XP from levels.
+
+Act splits measure first entry to the next act. An asterisk marks an observed start partway through the act. The diamond indicates an open split. Returning to an earlier act does not reset it. The available log window and character identification limit what can be reconstructed.

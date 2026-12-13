@@ -390,3 +390,32 @@ button.snap:active{filter:brightness(1.55)}
 #map #toDashboard svg{width:4.6cqh;height:4.6cqh;fill:none;stroke:currentColor;stroke-width:1.2}
 .vaal #map #toDashboard{background:linear-gradient(#69291e,#270e0a)}
 #map #toDashboard:is(:hover,:focus-visible){border-color:#ffdf96;box-shadow:inset 0 0 2.5cqh #ffbd534a}
+
+#clockFace #timer{pointer-events:auto;cursor:pointer}
+#levelStats{color:var(--glow)}
+#pace{position:absolute;inset:0;z-index:18;background:radial-gradient(ellipse at 16% 50%,var(--wash),var(--panel) 43%,var(--bg) 89%);box-shadow:inset 0 0 10cqh #000b;border:.8cqh double var(--line);padding:2cqh 6cqh;color:var(--pale)}
+#pace:not([hidden]){display:grid;grid-template-rows:12cqh 1fr 12cqh}
+.paceBar{display:flex;align-items:center;gap:4cqh}
+.paceBar span{flex:1;font:3.2cqh system-ui;color:var(--muted)}
+#pace h3{font:small-caps 5.6cqh Georgia;color:var(--gold);letter-spacing:.05em}
+#pace .paceBar button{height:8cqh;border:1px solid var(--line);background:#0003;font:small-caps 3.3cqh Georgia}
+#paceColumns{display:grid;grid-template-columns:26% 49% 25%;border-block:1px solid var(--line);background:#0003}
+#paceColumns>div{padding:3cqh 5cqh;display:flex;flex-direction:column;justify-content:center}
+#paceHistory{border-inline:1px solid var(--line)}
+#paceNow{text-align:center}
+#paceTime{font:12cqh/1.25 Georgia;color:var(--pale);text-shadow:0 0 3cqh var(--glow)}
+#paceZone{font:4.5cqh Georgia;color:var(--gold);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#paceNumbers{display:grid;grid-template-columns:1fr 1fr;margin-top:4cqh;gap:2cqh}
+#paceNumbers div{border-top:1px solid var(--line);padding-top:1cqh;color:var(--muted);font:2.8cqh system-ui}
+#paceNumbers b{display:block;color:var(--pale);font:4.6cqh Georgia;font-variant-numeric:tabular-nums}
+#pace #paceRate{text-align:right;color:var(--glow);font:4cqh Georgia}
+#paceBars{display:flex;align-items:center;justify-content:center;height:39cqh;margin:2cqh 0;gap:1.6cqh;background:repeating-linear-gradient(0deg,#ffffff0e 0 1px,transparent 1px 8cqh);font:3.2cqh system-ui}
+#paceBars button{height:100%;flex:1;max-width:14cqh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1cqh;padding:0;font-size:3.2cqh}
+#paceBars i{width:77%;min-height:1cqh;display:block;border-top:.5cqh solid var(--glow);background:linear-gradient(var(--wash),transparent),var(--glow);opacity:.62}
+#paceBars [aria-pressed=true] i{background:linear-gradient(var(--gold),var(--line));border-color:var(--pale);box-shadow:0 0 2cqh #ffdc8a33;opacity:1}
+#paceReadout{font:3.4cqh system-ui;line-height:1.3;text-align:center}
+#paceRows>div{display:flex;justify-content:space-between;align-items:center;height:8cqh;border-bottom:1px solid #ffffff24;font:3.8cqh Georgia;color:var(--muted)}
+#paceRows b{font:4cqh Georgia;color:var(--pale);font-variant-numeric:tabular-nums}
+#paceRows #paceActive{color:var(--glow)}
+#paceRows #paceActive:before{content:"◆ ";font-size:2.5cqh}
+#hero #heroTools button{padding-inline:1.15cqh;font-size:2.75cqh}
