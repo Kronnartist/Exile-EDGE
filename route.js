@@ -382,3 +382,35 @@ function inferredProgress(log,icons=[]){
  return result;
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{inferredProgress,gates,awardZones});
+// Permanent effects with fixed values. Choice rewards have no assumed numeric effect.
+const fixedEffects=[
+ ['Spirit','Spirit',[['Freythorn',30],['Azak Bog',30],['Blighted Crypt',40]]],
+ ['Weapon set points','Points',routes.filter(r=>r.bonus==='2 weapon set points').map(r=>[r.name,2])],
+ ['Maximum life','Life & mana',[['Ogham Manor',20]]],
+ ['Increased life','Life & mana',[['Cisterns',5]],'%'],
+ ['Increased mana','Life & mana',[['Eye of Hinekora',5]],'%'],
+ ['Cold resistance','Resistance',[['Clearfell',10]],'%'],
+ ['Fire resistance','Resistance',[["Jiquani's Machinarium",10]],'%'],
+ ['Lightning resistance','Resistance',[['Spires of Deshar',10],['Isle of Kin',10]],'%'],
+ ['Charm slots','Charm',[['Valley of the Titans',1]]],
+ ['Ascendancy trials','Ascendancy',[['Trial of the Sekhemas',1],['Trial of Chaos',1]]]
+];
+function permanentStats(has,act=0){
+ return fixedEffects.map(([label,category,entries,suffix=''])=>{
+   const sources=entries.filter(([name])=>!act||routes[lookup(name)].act===act);
+   const sum=items=>items.reduce((n,[,amount])=>n+amount,0);
+   return {label,category,suffix,value:sum(sources.filter(([name])=>has(name))),max:sum(sources)}
+ }).filter(s=>s.max)
+}
+function suggestedRewards(index,done,log){
+ const here=routes[index];
+ if(!here)return [];
+ const visited=i=>log.visited?.includes(i)||!!log.arrivals?.[routes[i].name];
+ return routes.flatMap((r,i)=>{
+  if(!r.bonus||r.side||done.has(r.name)||/bench|^Map piece$|Barya|Ultimatum/i.test(r.bonus))return [];
+  if(i!==index&&(!visited(i)&&i>=index||r.act>here.act))return [];
+  const rank=i===index?0:visited(i)?1:2;
+  return [{r,i,rank,distance:Math.abs(i-index)}]
+ }).sort((a,b)=>a.rank-b.rank||a.distance-b.distance)
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{permanentStats,suggestedRewards});

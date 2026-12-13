@@ -162,12 +162,37 @@ async function exercise(){
  click('atlasBonus');click('switchLedger');$('actFilters').children[2].click();$('statusFilters').children[3].click();
  if(!$('entries').textContent.includes('Rathbreaker'))errors.push('confirmed boss filter');
  click('ledgerClose');
+ const fit=id=>{const el=$(id);if(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)errors.push(id+' overflow')};
+ click('locate');click('planOpen');fit('journey');
+ click('previewFight');fit('fight');
+ if($('fight').hidden||!$('fightDone').hidden)errors.push('preview');
+ click('fightNext');click('fightExit');click('atlasBonus');click('sumOpen');fit('sumPanel');
+ if($('sumStats').children.length!==10)errors.push('bonus totals');
+ $('sumStats').firstElementChild.click();
+ if($('entries').children.length!==3)errors.push('spirit sources');
+ click('ledgerClose');
+ const stamp=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,19).replaceAll('-','/').replace('T',' ')};
+ const tick=()=>new Promise(r=>setTimeout(r,1150));
+ const key='Freythorn|King in the Mists';
+ Object.assign(testLog,{encounters:{[key]:'2000/01/01 10:10:10'},notifications:[],deaths:2,displayName:'Fixture'});
+ window.fetch=async()=>({ok:true,json:async()=>testLog});
+ await tick();if(!$('fight').hidden)errors.push('stale encounter');
+ testLog.encounters[key]=stamp();await tick();
+ if($('fight').hidden||$('fightDone').hidden||!$('fightName').textContent.includes('Mists'))errors.push('new encounter');
+ testLog.deaths++;testLog.encounters[key]=stamp();await tick();
+ if(!$('fightClock').textContent.includes('1 death logged'))errors.push('death counter '+$('fightClock').textContent);
+ testLog.notifications.push({kill:'King in the Mists',zone:'Freythorn',at:stamp(),label:'Defeated King in the Mists'});await tick();
+ if(!$('fight').hidden||!$('count').textContent.includes('0/6'))errors.push('defeat is separate from bonus');
+ testLog.zone='Mawdun Mine';testLog.encounters['Mawdun Quarry|Rudja']=stamp();await tick();
+ if($('fight').hidden||$('fightName').textContent!=='Rudja')errors.push('mine');
+ testLog.zone='Ardura Caravan';await tick();
+ if(!$('fight').hidden)errors.push('zone exit');
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
 fs.writeFileSync(file,html.replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));
 try{
 for(const size of ['2560,720','1707,480']){
-const r=require('child_process').spawnSync('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless','--no-first-run','--disable-gpu','--disable-background-networking','--user-data-dir='+require('os').tmpdir()+'/edge-check-'+Date.now(),'--window-size='+size,'--virtual-time-budget=18000','--dump-dom',require('url').pathToFileURL(path.resolve(file)).href],{encoding:'utf8',windowsHide:true,timeout:45000});
+const r=require('child_process').spawnSync('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless','--no-first-run','--disable-gpu','--disable-background-networking','--user-data-dir='+require('os').tmpdir()+'/edge-check-'+Date.now(),'--window-size='+size,'--virtual-time-budget=30000','--dump-dom',require('url').pathToFileURL(path.resolve(file)).href],{encoding:'utf8',windowsHide:true,timeout:45000});
 const result=JSON.parse(r.stdout.match(/<pre>(.*?)<\/pre>/)[1]);
 console.log(size,result.total,result.errors.slice(0,8));
 assert.equal(result.total,require('./route.js').routes.length*2);

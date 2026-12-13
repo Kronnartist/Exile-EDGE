@@ -59,3 +59,14 @@ Tap **Bonuses** and switch to **Bosses** to review a specific act. Filter by unc
 
 The artwork editor supports undoing up to 50 recent pin moves before saving. If the act label is unreadable, automatic stitching only considers the displayed act with Auto enabled and requires matching terrain. Open **Artwork** to check the last match result.
 
+
+### Plan a route and preview a boss
+
+Tap **Plan** on the map to see the suggested next area and up to three permanent reward checks. The planner prioritizes your current zone, then visited locations and earlier guide stops. Guide order is approximate, especially on branching routes. A suggestion does not prove a reward was missed.
+
+**Plan → Preview boss** shows an encounter without changing progress. Automatic encounters are enabled by default. Toggle **Auto encounter** in Plan to change that setting. A fresh matching dialogue entry in the current area starts the timer. The panel closes when you leave, confirm a defeat, receive a matching defeat message or go three minutes without a matching line. The timer estimates time since dialogue. Recorded deaths require a recognized character and matching log entries. A dialogue line can appear outside combat, and silent bosses may require manual preview. Some bosses show general preparation tips.
+
+Under **Bonuses → Totals**, review confirmed effects across the campaign or choose an act first. Tap a stat to return to the relevant checklist. Flat life and percentage increases are separate. Counts exclude unassigned imports, estimated rewards and variable choice effects.
+
+Additional encounter references include [Rudja](https://www.poe2wiki.net/wiki/Rudja%2C_the_Dread_Engineer), [Act II mechanics](https://www.poe-vault.com/poe2/guides/act-2-boss-guide) and [Balbala](https://poe2.stratlore.com/en/bosses/balbala-the-traitor/).
+

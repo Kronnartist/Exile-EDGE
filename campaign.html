@@ -98,7 +98,7 @@ footer .flex{gap:2cqh}
 <div id="county"><h3 id="realm">Ogham</h3><em>Campaign chart</em></div>
 <button id="gaps" aria-pressed="false"><span id="unresolved"></span></button>
 <div id="mapTabs"></div>
-<div id="mapLeft"><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="syncOpen">Capture</button></div>
+<div id="mapLeft"><button id="planOpen">Plan</button><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="syncOpen">Capture</button></div>
 <div id="legend"><button id="locate">Follow</button><small id="routeHint"></small></div>
 <aside id="hero" hidden><div><button id="heroClose">×</button><h3 id="heroName"></h3></div><p id="heroClass"></p><div id="heroStats"></div><p id="heroNext"></p><div id="heroTools"><button id="fog">Fog</button><button id="effects">Effects</button><button id="heroBonus">Bonuses</button><button id="heroBoss">Bosses</button></div><small>Blue · current　 White · unseen　 Violet · trial<br>Red · check boss　 Gold · reward　 Green · confirmed</small></aside>
 <div id="detail"><button id="fold" aria-label="Close area">×</button><small id="where"></small><h3 id="place"></h3><p id="directions"></p><small id="prize"></small><div id="checklist"></div><div id="fieldNotes"></div><button id="view">Open guide</button></div>
@@ -120,10 +120,37 @@ footer .flex{gap:2cqh}
 <button id="mapProgress" hidden></button><button id="goGuide">Route guide</button><button id="zoomFrame">Fit map</button><button id="syncToggle">Pause auto</button><button class="snap">Sync Map</button><button id="syncClose" aria-label="Return to dashboard">×</button></div>
 <div id="scanZones"></div></div>
 </dialog>
-<dialog id="ledger"><div><h3 id="ledgerTitle">Campaign bonuses</h3><button id="switchLedger">Bosses</button><span id="totals"></span><button id="ledgerClose">Close ×</button></div><div id="ledgerTools"><div id="actFilters"></div><div id="statusFilters"></div></div><nav id="categories"></nav><section id="entries"></section></dialog>
+<dialog id="ledger"><div><h3 id="ledgerTitle">Campaign bonuses</h3><button id="sumOpen">Totals</button><button id="switchLedger">Bosses</button><span id="totals"></span><button id="ledgerClose">Close ×</button></div><div id="ledgerTools"><div id="actFilters"></div><div id="statusFilters"></div></div><nav id="categories"></nav><section id="entries"></section></dialog>
 <dialog id="artDialog" aria-label="Map artwork">
 <div><strong id="artTitle"></strong><button id="artFile">Choose image</button><input type="file" id="artInput" hidden accept="image/png,image/jpeg,image/webp"><button id="artSync">Use synced map</button><button id="joinArt">Stitch</button><button id="liveArt">Auto</button><button id="artClear">Remove</button><button id="artClose">Close ×</button></div>
 <canvas id="artPreview" width="2560" height="720"></canvas>
 <div><select id="artZone" aria-label="Waypoint"></select><button id="artNext">Next ›</button><button id="pinUndo">Undo</button><span id="artNote" role="status"></span><button id="artSave">Save locally</button></div>
-</dialog></main><script src="exile.js"></script><script src="route.js"></script><script src="campaign.js"></script></body></html>
+</dialog>
+<dialog id="journey" class="codexPanel">
+ <div class="panelBar"><h3>Campaign route</h3><span id="journeyLocation"></span><button id="autoFight">Auto encounter</button><button id="closeJourney">Close ×</button></div>
+ <div id="suggestions"></div>
+ <div class="panelBar"><span id="previewHint"></span><button id="previewFight">Preview boss</button></div>
+</dialog>
+<dialog id="sumPanel" class="codexPanel">
+ <div class="panelBar"><h3>Permanent bonuses</h3><span id="sumScope"></span><button id="sumClose">Close ×</button></div>
+ <div id="sumStats"></div><p id="sumNote"></p>
+</dialog>
+<div id="fight" hidden role="region" aria-label="Boss encounter">
+ <div class="panelBar"><b id="fightMode"></b><span id="fightArea"></span><button id="fightExit">Back to map ×</button></div>
+ <div id="arena">
+ <div><small>Defence</small><h3 id="fightDefence"></h3><p id="fightTip"></p></div>
+ <div id="crest"><svg viewBox="-115 -105 230 210" aria-hidden="true">
+ <defs><linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#fff2bc"/><stop offset=".6" stop-color="#c5985a"/><stop offset="1" stop-color="#7c3923"/></linearGradient>
+ <g id="horn"><path d="M-23-17Q-93-21-70-83Q-113-12-39 7L-28 20Z"/><path d="M-27-30L-58-50L-34-14Z"/></g></defs>
+ <g stroke="#c99857" fill="none"><circle r="80"/><circle r="87" stroke-dasharray="1 4"/><path d="M0-99L94 0L0 99L-94 0Z M0-76L111 0L0 76L-111 0Z" opacity=".6"/></g>
+ <g fill="url(#ivory)" stroke="#432115" stroke-width="2"><use href="#horn"/><use href="#horn" transform="scale(-1 1)"/>
+ <path d="M0-50Q45-46 34-5L31 15L16 24L13 44L0 54L-13 44L-16 24L-31 15L-34-5Q-45-46 0-50Z"/>
+ <path fill="#240e0b" d="M-27-8L-6 2Q-28 21-27-8M27-8L6 2Q28 21 27-8M0 9L5 22L0 20L-5 22Z"/>
+ <path fill="#903321" d="M0-40L6-24L0-10L-6-24Z"/><path d="M0 31V53M-7 29V47M7 29V47"/></g></svg>
+ <h2 id="fightName"></h2><div id="fightClock"></div></div>
+ <div><small>Zone objective</small><h3 id="fightReward"></h3><p id="fightTask"></p></div>
+ </div>
+ <div class="panelBar"><span id="fightStatus"></span><button id="fightNext">Next boss ›</button><button id="fightDone">Confirm defeat</button></div>
+</div>
+</main><script src="exile.js"></script><script src="route.js"></script><script src="campaign.js"></script></body></html>
 

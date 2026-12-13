@@ -140,6 +140,9 @@ $('jsonFile').onchange=async e=>{
 function render(){
  rebuild();if($('sources').open)evidencePanel();
  if($('ledger').open)drawLedger();
+ if($('sumPanel').open)drawTotals();
+ if($('journey').open)drawJourney();
+ checkEncounter();
  if($('syncPanel').open)drawWorld();
  const actual=log.ok&&!log.loading?lookup(log.zone||''):-1;
  if(auto&&actual>=0)current=actual;
@@ -1248,8 +1251,7 @@ function drawLedger(){
   });
   check.disabled=!!importedKey(key);check.className=verified(key)?'earned':'';
   row.append(zone,value,check,worldButton('Take me there ›',()=>{
-   $('ledger').close();$('hero').hidden=true;mapAct=r.act;selected=index;pinned=true;inspecting=true;
-   routeGoal=verified(key)?null:{owner:checkKey(),index,key,name};drawMap()
+   $('ledger').close();navigateObjective(o)
   }));items.append(row)
  }
  if(!items.children.length)show('entries','No matching objectives. Choose another act or filter.');
@@ -1286,6 +1288,12 @@ $('heroOpen').onclick=()=>{$('hero').hidden=!$('hero').hidden;inspecting=false;d
 $('heroClose').onclick=()=>{$('hero').hidden=true};
 setInterval(()=>{if($('map').open&&!$('hero').hidden)drawHero()},30000);
 const tactics={
+ 'Kabala':'Physical defence · When the bone cage rises, find the open exit before the blast.',
+ 'Azarian':'Fire resistance · Keep the fight near the centre. Breaking the corner pots leaves burning ground.',
+ 'Zalmarath':'Fire resistance · For the sweeping beam, take cover behind the obstruction in the centre.',
+ 'Tor Gul':'Fire and chaos resistance · Watch the head slam and move off the burning floor.',
+ 'Iktab & Ekbab':'Fire and lightning resistance · Move off the sigils and avoid lingering on shocked ground.',
+ 'Rudja':'Fire resistance · Watch for the wind-up and move out of the blast. Physical hits are also a threat.',
  'Count Geonor':'Cold resistance · In the mist, keep moving and dodge the charge after his voice line.',
  'Jamanra':'Lightning resistance · Sidestep the slam. At the Dreadnought, shelter behind Asala during the sandstorm.',
  'Doryani':'Elemental resistances · Move clear of the mechanical slam and leave room for adds.',
@@ -1491,6 +1499,129 @@ async function updateTerrain(meta){
  }
  finally{processing=false}
 }
+function drawTotals(){
+ const stats=permanentStats(verified,ledgerAct);
+ show('sumScope',(ledgerAct?'Act '+romans[ledgerAct-1]:'All acts')+' · Confirmed rewards only');
+ $('sumStats').replaceChildren(...stats.map(s=>{
+  const b=worldButton('',()=>{
+   $('sumPanel').close();ledgerKind='Reward';category=s.category;ledgerStatus='All';$('entries').scrollTop=0;drawLedger()
+  });
+  const label=document.createElement('span'),value=document.createElement('strong'),meter=document.createElement('i');
+  label.textContent=s.label;value.textContent='+'+s.value+s.suffix+' / '+s.max+s.suffix;
+  meter.style.setProperty('--pct',s.value/s.max*100+'%');b.append(label,value,meter);return b
+ }));
+ const n=connected?.unresolved?.length||0;
+ show('sumNote','Tap a stat to review sources. Choice effects and likely rewards are excluded.'+(n?' '+n+' unassigned import entries in Evidence.':''))
+}
+$('sumOpen').onclick=()=>{drawTotals();$('sumPanel').showModal()};
+$('sumClose').onclick=()=>$('sumPanel').close();
+function navigateObjective(o){
+ $('hero').hidden=true;mapAct=o.r.act;selected=o.index;pinned=true;inspecting=true;
+ routeGoal=verified(o.key)?null:{owner:checkKey(),index:o.index,key:o.key,name:o.name};
+ drawMap()
+}
+function drawJourney(){
+ const index=locate(),r=routes[index],step=r?nextStep(index,done,log,true):{};
+ const suggestions=$('suggestions');suggestions.replaceChildren();
+ show('journeyLocation',r?'Act '+romans[r.act-1]+' · '+log.zone:'Waiting for a campaign area');
+ show('autoFight','Auto encounter · '+(autoFight?'On':'Off'));
+ $('autoFight').setAttribute('aria-pressed',autoFight);
+ const add=(title,place,reason,action)=>{
+  const row=worldButton('',action);
+  const tag=document.createElement('small'),name=document.createElement('strong'),task=document.createElement('span');
+  tag.textContent=title;name.textContent=place.name;task.textContent=reason;
+  row.append(tag,name,task);suggestions.append(row)
+ };
+ if(step.target)add(step.resume?'Return to field':'Next on route',step.target,step.target.task,()=>{
+  $('journey').close();$('hero').hidden=true;routeGoal=null;
+  mapAct=step.target.act;selected=routes.indexOf(step.target);pinned=true;inspecting=true;drawMap()
+ });
+ for(const {r:place,i,rank} of suggestedRewards(index,done,log).slice(0,3)){
+  add(['Check here','Visited · check reward','Earlier · no visit logged'][rank]+' · '+romans[place.act-1],place,place.bonus,()=>{
+   $('journey').close();navigateObjective({r:place,index:i,key:place.name,name:place.bonus})
+  })
+ }
+ if(!suggestions.children.length)show('suggestions',r?'No further campaign stops to suggest.':'Enter an area to get live suggestions. You can still preview a boss.');
+ const preview=previewBosses()[0];
+ show('previewHint',preview?'Preview · '+preview.name+' in '+fightPlace(preview):'No boss listed');
+ $('previewFight').disabled=!preview
+}
+$('planOpen').onclick=()=>{drawJourney();$('journey').showModal()};
+$('closeJourney').onclick=()=>$('journey').close();
+$('autoFight').onclick=()=>{autoFight=!autoFight;save('autoFight',+autoFight);drawJourney()};
+let autoFight=read('autoFight')!=='0',battle=null,previousSignals=null,signalOwner='',mutedBoss='';
+const bossRows=objectivesByZone.filter(o=>o.kind==='Boss');
+function previewBosses(){
+ const preferred=routes[selected]?.act===mapAct?selected:locate();
+ return bossRows.filter(o=>o.r.act===mapAct).sort((a,b)=>Number(b.index===preferred)-Number(a.index===preferred)||Math.abs(a.index-preferred)-Math.abs(b.index-preferred))
+}
+function logTime(stamp){
+ return Date.parse((stamp||'').replaceAll('/','-').replace(' ','T'))
+}
+function endFight(mute=false){
+ if(mute&&battle?.live)mutedBoss=battle.o.key;
+ battle=null;$('fight').hidden=true
+}
+function fightPlace(o){
+ return ({Rudja:'Mawdun Mine',Azarian:'Buried Shrines','Iktab & Ekbab':'Bone Pits'})[o.name]||o.r.name
+}
+function openFight(o,live,stamp){
+ const t=live?logTime(stamp):Date.now();
+ battle={o,live,start:t,last:t,deaths:log.deaths||0,owner:checkKey(),zone:log.zone};
+ const tip=o.name==='Jamanra'&&o.r.name==='Halani Gates'?'Lightning and fire resistance · Leave space to sidestep. Call Asala at the gate.':tactics[o.name],parts=tip?.split(' · ');
+ show('fightMode',live?'◆ Encounter detected':'◇ Encounter preview');
+ show('fightArea','Act '+romans[o.r.act-1]+' · '+(live?log.zone:fightPlace(o)));
+ show('fightName',o.name);
+ show('fightDefence',parts?.[0]||'General preparation');
+ show('fightTip',parts?.[1]||'Check your resistances and keep space to dodge. Specific damage types are unverified.');
+ show('fightReward',o.r.bonus||'Campaign progress');
+ show('fightTask',o.r.task);
+ $('fightDone').hidden=!live;$('fightNext').hidden=live;
+ show('fightExit',$('map').open?'Back to map ×':'Back to guide ×');
+ $('fight').hidden=false;tickFight()
+}
+function tickFight(){
+ if(!battle)return;
+ const {start,last,live,deaths}=battle;
+ if(live&&Date.now()-last>180000){endFight();return}
+ const secs=Math.max(0,Math.floor((Date.now()-start)/1000));
+ const losses=log.displayName?Math.max(0,(log.deaths||0)-deaths):null;
+ show('fightClock',live?String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')+'  ·  '+(losses===null?'Deaths unknown':losses+' '+(losses===1?'death':'deaths')+' logged'):'Preview · no timer');
+ show('fightStatus',live?'Timed from dialogue · Kill and reward tracked separately':'Preview only · Progress stays unchanged')
+}
+function checkEncounter(){
+ const owner=checkKey(),signals=raw.encounters||{};
+ if(!raw.ok){previousSignals=null;endFight();return}
+ const prior=signalOwner===owner?previousSignals:null;
+ if(signalOwner!==owner||log.loading)mutedBoss='';
+ previousSignals={...signals};signalOwner=owner;
+ if(battle&&(battle.owner!==owner||battle.live&&(battle.zone!==log.zone||log.loading||verified(battle.o.key))))endFight();
+ if(!prior||log.loading||!autoFight)return;
+ const now=Date.now(),place=locate();
+ const killTime=o=>Math.max(0,...(raw.notifications||[]).filter(n=>n.zone===o.r.name&&n.kill===o.name).map(n=>logTime(n.at)||0));
+ if(battle?.live&&killTime(battle.o)>=battle.start)endFight();
+ if(battle?.live)tickFight();
+ if(document.hidden||document.querySelector('dialog:modal')||$('syncPanel').open)return;
+ const fresh=bossRows.filter(o=>{
+  const stamp=signals[o.key],t=logTime(stamp);
+  return o.index===place&&o.key!==mutedBoss&&!verified(o.key)&&stamp&&prior[o.key]!==stamp&&
+    t>=now-20000&&t<=now+2000&&t>killTime(o)
+ }).sort((a,b)=>signals[b.key].localeCompare(signals[a.key]))[0];
+ if(!fresh)return;
+ if(battle?.live&&battle.o.key===fresh.key)battle.last=logTime(signals[fresh.key]);
+ else openFight(fresh,true,signals[fresh.key])
+}
+$('previewFight').onclick=()=>{$('journey').close();openFight(previewBosses()[0],false)};
+$('fightNext').onclick=()=>{const list=previewBosses();openFight(list[(list.indexOf(battle.o)+1)%list.length],false)};
+$('fightExit').onclick=()=>endFight(true);
+$('fightDone').onclick=()=>{
+ if(!battle?.live||battle.owner!==checkKey())return;
+ const key=battle.o.key;endFight(true);manual.add(key);ignored.delete(key);
+ if(evidenceOwner)save('ignore-'+evidenceOwner,JSON.stringify([...ignored]));
+ save(checkKey(),JSON.stringify([...manual]));render()
+};
+setInterval(tickFight,1000);
+
 skin(read('theme')==='vaal');poll();
 })();
 

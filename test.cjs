@@ -139,3 +139,19 @@ for(const msg of ['Generating level 5 area "G1_5"',': Tester (Ranger) is now lev
 assert.equal(heroState.deaths,1);
 assert.equal(heroState.displayName,'Tester');
 
+
+const {permanentStats,suggestedRewards}=require('./route.js');
+const statsFor=(names,act)=>Object.fromEntries(permanentStats(k=>names.includes(k),act).map(s=>[s.label,s.value]));
+assert.equal(statsFor(['Freythorn','Azak Bog','Blighted Crypt']).Spirit,100);
+assert.equal(statsFor(['Freythorn','Azak Bog','Blighted Crypt'],1).Spirit,30);
+assert.equal(statsFor(['Spires of Deshar','Isle of Kin'])['Lightning resistance'],20);
+assert.equal(statsFor(['Ogham Manor','Cisterns'])['Maximum life'],20);
+assert.equal(statsFor(['Ogham Manor','Cisterns'])['Increased life'],5);
+assert.equal(statsFor(['Trial of Chaos'])['Ascendancy trials'],1);
+assert.equal(statsFor(['Keth','Deshar'])['Weapon set points'],4);
+const checks=suggestedRewards(lookup('Keth'),new Set(['Freythorn']),{visited:[lookup('Clearfell')]});
+assert.equal(checks[0].r.name,'Keth');assert.equal(checks[1].r.name,'Clearfell');
+assert.ok(!checks.some(x=>x.r.name==='Freythorn'||x.r.act>2));
+assert.deepEqual(suggestedRewards(-1,new Set(),{}),[]);
+console.log('Bonus totals and route priority passed');
+
