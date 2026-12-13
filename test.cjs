@@ -128,3 +128,14 @@ for(const [zone,label] of [['Spires of Deshar','10% to Lightning Resistance'],['
  assert.deepEqual([...inferredProgress(sample).keys()],[zone]);
 }
 console.log('Verified',gates.length,'progression rules and',awardZones.flat().length,'point rewards across six acts');
+
+const bonusIndex=markers.findIndex(m=>m.key==='reward:Clearfell');
+assert.ok(bonusIndex>=0);
+const rewardIcons=worldMatch('1:'+bonusIndex).cleared;
+assert.ok(inferredProgress({visited:[lookup('Clearfell')]},rewardIcons).has('Clearfell'));
+assert.ok(!inferredProgress({},rewardIcons).has('Clearfell'));
+const heroState={};
+for(const msg of ['Generating level 5 area "G1_5"',': Tester (Ranger) is now level 6',': Other has been slain.',': Tester has been slain.'])parse(heroState,prefix+msg);
+assert.equal(heroState.deaths,1);
+assert.equal(heroState.displayName,'Tester');
+

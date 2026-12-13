@@ -26,6 +26,9 @@ function parse(state,line){
      archive(state);
      for(const k of ['level','levelAt','className','previous','field','visited','arrivals','priorField','encounters','notifications','identity'])delete state[k];
    }
+   if(state.pid!==pid||area[2]==='G1_1'){
+     state.sessionStart=at;state.deaths=0;delete state.displayName;
+   }
    state.pid=pid;state.loading=true;state.areaLevel=+area[1];
    state.town=/town/i.test(area[2]);
    state.side=area[2].startsWith('Conquerors_');
@@ -64,9 +67,13 @@ function parse(state,line){
        state.notifications=[...prior.notifications,...state.notifications||[]].slice(-60);
      }
    }
+   if(state.identity&&state.identity!==identity){state.sessionStart=at;state.deaths=0}
+   state.displayName=msg.slice(2,msg.lastIndexOf(' (')).trim();
    state.identity=identity;
    state.level=+level[2];state.className=level[1];state.levelAt=at;
  }
+ const death=msg.match(/^: (.+?) has been slain[.!]?$/);
+ if(state.pid===pid&&state.identity&&death?.[1].toLowerCase()===state.identity)state.deaths=(state.deaths||0)+1;
 }
 function reader(filename){
  let state={},offset=0,tail=Buffer.alloc(0),identity,mtime;
@@ -136,7 +143,8 @@ if(require.main===module){
   if(req.url==='/status'){
    if(req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
    if(req.headers['sec-fetch-site']==='same-origin')sync.touch();
-   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({...state,sync:sync.info()}))
+   const displayName=req.headers['sec-fetch-site']==='same-origin'?state.displayName:undefined;
+   res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({...state,displayName,sync:sync.info()}))
   }
   if(!Object.hasOwn(assets,req.url)){res.writeHead(404);return res.end()}
   const asset=assets[req.url];

@@ -135,6 +135,15 @@ async function exercise(){
   for(let j=0;j<4;j++)click('profile');
   click('mark');
  }
+ click('openMap');click('heroOpen');
+ if(!$('hero').textContent.includes('Bosses to verify'))errors.push('character');
+ click('heroClose');click('atlasBonus');
+ if($('entries').children.length!==35)errors.push('ledger');
+ $('entries').children[6].lastElementChild.click();
+ if($('ledger').open||!$('place').textContent.includes('Passage'))errors.push('navigate');
+ click('fold');click('focusMap');
+ if(!document.querySelector('.mapMist'))errors.push('fog');
+ click('focusMap');
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
 fs.writeFileSync(file,html.replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));

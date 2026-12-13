@@ -12,3 +12,4 @@ Artwork/
 node_modules/
 release/
 !docs/*.jpg
+Reddit/

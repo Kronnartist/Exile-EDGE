@@ -2,6 +2,11 @@ const {routes,bosses}=require('./route.js');
 const markers=routes.flatMap(r=>(bosses[r.name]||[]).map(name=>({
  act:r.act,key:r.name+'|'+name,label:name.toLowerCase().replace(/^the /,'').replace(/[^a-z0-9]/g,'')
 })));
+// OCR requires an explicit completion suffix. Ignore reward labels shared by multiple stops.
+for(const r of routes.filter(r=>r.bonus)){
+ const label=r.bonus.split(' · ')[0].toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(label.length>=6)markers.push({act:r.act,key:'reward:'+r.name,label})
+}
 function worldMatch(ids){
  const [number,indices='']=ids.split(':');
  const act=/^[1-6]$/.test(number)?Number(number):null;

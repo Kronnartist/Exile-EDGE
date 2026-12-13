@@ -41,3 +41,14 @@ If the widget is unavailable, use the browser in fullscreen. The layout targets 
 Run `.\Build-Capture.ps1` in PowerShell with a recent Windows SDK and .NET Framework 4.8 installed. Run `node test.cjs` for progression tests and `node verify.cjs` for both touch layouts with Chrome installed in its standard location. There are no npm dependencies.
 
 Campaign reference credit goes to [Path of Exile campaign guide](https://pathofexile.gg/campaign/). This independent fan project is unaffiliated with Grinding Gear Games and Corsair.
+
+## Local preview branch
+
+Open **Character** for the latest class, level, zone, act level range, estimated route coverage and checks still to verify. Session time is measured from the first area in the available log for the game process. Deaths only count recognized messages for the identified character. The log can be incomplete. New checks are stored per character and profile. Under **Evidence**, review older unassigned checks before copying them.
+
+**Bonuses** groups reward stops and separates confirmed from likely progress. Select **Take me there** to preview a route. **Focus** follows nearby waypoints and supports drag to pan when zoomed. Toggle fog or effects from **Character**.
+
+In **Artwork**, save a base World map, pan sideways in game at the same zoom and sync a second capture with at least half the original view visible. Tap **Stitch**. **Auto** opts into temporary updates for matching terrain. Review the preview and save explicitly to persist it. Blue markers only snap near existing pins. Adjust uncertain positions manually. No feature can guarantee an exact campaign state from incomplete game data.
+
+Encounter references include [campaign defenses](https://guides-factory.com/guides/poe2-defences-guide) and [Act IV mechanics](https://www.poe-vault.com/poe2/guides/act-4-boss-guide). Where specific tactics are unavailable, the guide gives general preparation advice.
+

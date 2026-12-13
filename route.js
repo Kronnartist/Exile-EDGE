@@ -337,6 +337,11 @@ const statSources=[
 function inferredProgress(log,icons=[]){
  const result=new Map(),visited=name=>log.visited?.includes(lookup(name))||!!log.arrivals?.[name];
  for(const zone of icons){
+   if(zone.startsWith('reward:')){
+     const name=zone.slice(7),r=routes[lookup(name)];
+     if(r?.bonus&&visited(name)&&r.name===name)result.set(name,'Reward completion label + logged visit');
+     continue
+   }
    if(zone.includes('|')){
      const [name,boss]=zone.split('|');
      if(visited(name)&&bosses[name]?.includes(boss))result.set(zone,'Map completion label + visit');
