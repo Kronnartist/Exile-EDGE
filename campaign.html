@@ -92,6 +92,11 @@ footer .flex{gap:2cqh}
 <dialog id="book"><article><h3 id="title"></h3><button id="close">Close ×</button></article><div id="tabs"></div><div id="rows"></div></dialog>
 <dialog id="map" aria-label="Campaign world">
 <div id="atlasGrid"><div id="network"></div></div>
+<nav id="widgetBar" aria-label="Dashboard controls">
+ <button id="quickProfile">Profile 1</button>
+ <button id="quickAtlas">Atlas</button><button id="quickVaal">Vaal</button>
+ <button id="quickStats">Stats</button>
+</nav>
 <button id="overviewToggle" aria-pressed="true">Expand map</button>
 <aside id="overviewRail">
  <div id="actStatus"></div>
@@ -109,10 +114,10 @@ footer .flex{gap:2cqh}
 <div id="county"><h3 id="realm">Ogham</h3><em>Campaign chart</em></div>
 <div id="mapHome"><button id="toDashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 22 12 12 23 2 12Z M12 5 16 12 12 19 8 12Z M1 12H8 M16 12H23"/></svg>Dashboard</button><button id="mapBuild">Build</button><button id="gaps" aria-pressed="false"><span id="unresolved"></span></button></div>
 <div id="mapTabs"></div>
-<div id="mapLeft"><button id="planOpen">Plan</button><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="syncOpen">Capture</button></div>
+<div id="mapLeft"><button id="planOpen">Plan</button><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="quickFull">Fullscreen</button><button id="syncOpen">Capture</button></div>
 <div id="legend"><button id="locate">Follow</button><small id="routeHint"></small></div>
 <aside id="hero" hidden><div><button id="heroClose">×</button><h3 id="heroName"></h3></div><p id="heroClass"></p><div id="heroStats"></div><p id="heroNext"></p><div id="heroTools"><button id="fog">Fog</button><button id="effects">Effects</button><button id="heroBonus">Bonuses</button><button id="heroBoss">Bosses</button><button id="heroPace">Stats</button></div><small>Blue · current　 White · unseen　 Violet · trial<br>Red · check boss　 Gold · reward　 Green · confirmed</small></aside>
-<div id="detail"><button id="fold" aria-label="Close area">×</button><small id="where"></small><h3 id="place"></h3><p id="directions"></p><small id="prize"></small><div id="checklist"></div><div id="fieldNotes"></div><button id="view">Open guide</button></div>
+<div id="detail"><button id="fold" aria-label="Close area">×</button><small id="where"></small><h3 id="place"></h3><p id="directions"></p><small id="prize"></small><div id="checklist"></div><div id="fieldNotes"></div><div id="areaControls"><button id="quickPrev">‹ Prev</button><button id="view">Open guide</button><button id="quickNext">Next ›</button></div></div>
 </dialog>
 <dialog id="audit"><article><h3>Earlier stops to check</h3><button id="exitAudit">Close ×</button></article><p>Based on route order and logged visits. Confirm each kill and reward separately. Tap a zone to trace its route.</p><div id="filters"></div><div id="pending"></div></dialog><dialog id="sources"><article><h3 id="sourceTitle">Character evidence</h3><button id="closeSources">Close ×</button></article>
 <div id="sourceTools"><button id="syncAlt">Map Sync</button><button id="import">Import character JSON</button><input id="jsonFile" type="file" accept=".json,application/json" hidden><button id="forget">Clear import</button><button id="checkEarlier">Review earlier stops</button></div>

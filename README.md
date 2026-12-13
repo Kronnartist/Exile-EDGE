@@ -31,7 +31,7 @@ For crossed-skull detection, save a World Map under **Artwork** for each act and
 
 1. Install [Node.js 24 or newer](https://nodejs.org/) on Windows 11. No npm install is needed.
 2. Extract the [Windows ZIP](https://github.com/Kronnartist/Exile-EDGE/releases/latest/download/Exile-EDGE-Windows.zip) to a writable folder. It includes the unsigned MapCapture helper.
-3. Run **Start Campaign.cmd** and leave the minimized server running. Open [the campaign map](http://127.0.0.1:8792/map) if it doesn’t open automatically.
+3. Run **Start Campaign.cmd** and leave the minimized server running. Open [the all-in-one widget](http://127.0.0.1:8792/widget) if it doesn’t open automatically.
 4. Enter a campaign area in PoE 2 and tap **Follow**. Tap **Dashboard** to switch to the Vaal or Atlas view.
 
 ### iCUE
@@ -42,12 +42,7 @@ Add an **iFrame** widget to an empty XENEON EDGE page, expand it to the full dis
 <iframe src="http://127.0.0.1:8792/widget" style="width:100%;height:100%;border:0"></iframe>
 ```
 
-For two iCUE pages, use a different address on each. Reloading restores that page’s starting view, even after you switch screens inside the app.
-
-| Page | Local address | Opens with |
-| --- | --- | --- |
-| Dashboard | http://127.0.0.1:8792/widget | Your Atlas or Vaal theme, level and current objective |
-| Map | http://127.0.0.1:8792/map | Interactive map with the overview panels by default |
+One widget includes the map, character level, area instructions, boss and reward checks, profile switcher, theme controls and session stats. Use **Prev** and **Next** to preview stops and **Follow** to resume tracking. In a hideout, the map previews the last logged campaign stop. Tap **Expand map** for more space or **Overview** to restore the panels. The [standalone map](http://127.0.0.1:8792/map) still opens expanded.
 
 You can also open [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [Build](http://127.0.0.1:8792/widget#build) or [Stats](http://127.0.0.1:8792/widget#stats) directly. If iFrame is unavailable, use a fullscreen browser.
 

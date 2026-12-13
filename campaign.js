@@ -504,7 +504,7 @@ async function poll(){
  const key=JSON.stringify(campaign);if(last!==key){render();last=key}
  if(first&&location.hash==='#stats')openPace();
  if(first&&location.hash==='#build')openBuild();
- if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open&&startView()==='map')openPlanner();
+ if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open&&startView()!=='dashboard')openPlanner();
  first=false;syncUI();
  setTimeout(poll,1000);
 }
@@ -513,6 +513,14 @@ let inspecting=false,routeGoal=null;
 function locate(){
  const live=log.ok&&!log.loading?lookup(log.zone||''):-1;
  return live;
+}
+function lastCampaignStop(arrivals){
+ let latest='',index=-1;
+ for(const [name,at] of Object.entries(arrivals||{})){
+   const i=lookup(name);
+   if(i>=0&&!routes[i].side&&at>latest){index=i;latest=at}
+ }
+ return index;
 }
 // The map is painted locally. Its terrain and points of interest never depend on a capture.
 const layouts=[
@@ -760,6 +768,7 @@ function marker(r,here,confirmed){
  return '<span class="medal '+(bosses[r.name]?'boss ':'')+(town?'town':'')+'"><svg class="portal" viewBox="0 0 32 32">'+icon+'</svg>'+(here?'<i></i>'+player:'')+'</span><span class="seals">'+badges+'</span><span class="caption">'+r.name+'</span>';
 }
 function earlier(here){
+ if(here<0)here=lastCampaignStop(log.arrivals);
  if(here<0)return [];
  const last=Math.max(...(log.visited||[]),routes[here].side?-1:here);
  return routes.flatMap((r,i)=>i<last&&i!==here&&!r.side?
@@ -829,19 +838,45 @@ function mapLinks(act,n){
  const branches={2:[4,7],3:[3,6,12],5:[8]}[act]||[];
  return Array.from({length:Math.max(0,n-1)},(_,i)=>[branches.includes(i)?i-1:i,i+1]);
 }
-let overview=read('overview')!=='0';
+// Each address opens its intended layout, independent of the last iCUE page.
+const standaloneMap=startView()==='map';
+let overview=!standaloneMap;
 $('overviewToggle').onclick=()=>{
- overview=!overview;save('overview',+overview);panned=false;drawMap()
+ overview=!overview;panned=false;drawMap()
 };
+$('quickProfile').onclick=()=>$('profile').click();
+$('quickAtlas').onclick=()=>skin(false);
+$('quickVaal').onclick=()=>skin(true);
+$('quickStats').onclick=()=>openPace();
+$('quickFull').onclick=()=>$('full').click();
+function previewArea(i){
+ if(!routes[i])return;
+ routeGoal=null;pinned=true;inspecting=true;selected=i;mapAct=routes[i].act;
+ $('hero').hidden=true;panned=false;drawMap()
+}
 function drawOverview(here,target,unchecked){
  const area=routes[here],items=objectivesByZone.filter(o=>o.r.act===mapAct&&!o.r.side);
+ const r=routes[selected],isVaal=document.body.classList.contains('vaal');
+ show('quickProfile','Profile '+profile);
+ $('quickAtlas').setAttribute('aria-pressed',!isVaal);
+ $('quickVaal').setAttribute('aria-pressed',isVaal);
+ const previous=routes.findLastIndex((x,i)=>i<selected&&!x.side);
+ const next=!pinned&&target?routes.indexOf(target):routes.findIndex((x,i)=>i>selected&&!x.side);
+ $('quickPrev').disabled=previous<0;$('quickNext').disabled=next<0;
+ $('quickPrev').onclick=()=>previewArea(previous);
+ $('quickNext').onclick=()=>previewArea(next);
+ if(!r.bonus&&!r.side&&objectives(r).length<2){
+   const mark=worldButton(done.has(r.name)?'✓ Objective done · Undo':'Mark objective done',()=>toggle(r));
+   mark.setAttribute('aria-pressed',done.has(r.name));$('checklist').append(mark);
+ }
  if(target&&target!==routes[selected]&&objectives(routes[selected]).length<2){
    show('prize','Next stop   ›   '+target.name);
    if(!objectives(routes[selected]).length){
      const hint=document.createElement('p');hint.textContent=target.task;$('prize').append(hint);
    }
  }
- show('liveLine',[log.className,log.level?'Lv. '+log.level:'',area?'Last seen · '+area.name:'Waiting for area'].filter(Boolean).join('   ◆   '));
+ const locationLabel=!log.ok?'Log unavailable':log.loading?'Changing area':log.zone?'Last seen · '+log.zone:'Waiting for area';
+ show('liveLine',[log.className,log.level?'Lv. '+log.level:'',locationLabel].filter(Boolean).join('   ◆   '));
  drawOverviewStats();
  show('actStatus','Act '+romans[mapAct-1]+'   ◆   '+$('realm').textContent);
  $('checkTotals').replaceChildren(...['Boss','Reward'].map(kind=>{
@@ -874,7 +909,8 @@ function drawMap(){
    routeGoal=null
  }
  if(!pinned&&here>=0){mapAct=routes[here].act;selected=here}
- if(!pinned&&here<0)show('where','Tracking unavailable');
+ const recent=!pinned&&here<0?lastCampaignStop(log.arrivals):-1;
+ if(recent>=0){selected=recent;mapAct=routes[recent].act}
  const list=routes.filter(r=>r.act===mapAct&&!r.side);
  const checks=earlier(here);
  if(!$('hero').hidden)drawHero();
@@ -882,7 +918,8 @@ function drawMap(){
  
  if($('audit').open)reviewList();
  
- const step=here>=0?nextStep(here,done,log,true):{};
+ const start=here>=0?here:recent;
+ const step=start>=0?nextStep(start,done,log,here>=0):{};
  const priority=o=>o.kind==='Reward'&&!/bench|map piece$/i.test(o.name)?0:o.kind==='Boss'?1:2;
  const detour=!pinned&&step.target?.act!==mapAct?checks.filter(o=>o.r.act===mapAct).sort((a,b)=>priority(a)-priority(b)||b.i-a.i)[0]:null;
  const target=routeGoal||pinned&&selected!==here?routes[selected]:detour?.r||step.target;
@@ -915,7 +952,7 @@ function drawMap(){
  if(side!=null&&!art)points.forEach(p=>p[1]=p[1]*.82+12);
  const local=list.indexOf(routes[here]),to=list.indexOf(target);
  // On another act, preview travel from its hub, without moving the live character marker.
- const from=local<0&&pinned?[0,1,1,1,0,1,1][mapAct]:local;
+ const from=recent>=0?list.indexOf(routes[recent]):local<0&&pinned?[0,1,1,1,0,1,1][mapAct]:local;
  const trail=log.town&&local>=0&&to>=0&&from!==to&&(!pinned||log.visited?.includes(routes.indexOf(target)))?[from,to]:pathTo(links,from,to);
  if(trail.length===2&&!links.some(([a,b])=>a===from&&b===to||a===to&&b===from))links.push([from,to]);
  const dest=target&&('Act '+target.act+' · '+target.name);
@@ -994,7 +1031,7 @@ function drawMap(){
    return b
  }));fieldGuide(r);
  $('detail').classList.toggle('dense',objectives(r).length>=2);
- show('where',selected===here?'◆ Last seen · Act '+mapAct:here<0?'No location · Preview':'Act '+mapAct+' · Preview');
+ show('where',selected===here?'◆ Last seen · Act '+mapAct:recent>=0?'Last campaign stop · Act '+mapAct:here<0?'No location · Preview':'Act '+mapAct+' · Preview');
  show('realm',['','Ogham','Vastiri','Vaal Jungle','Karui Isles','Oriath','Dreamlands'][mapAct]);show('place',r.name);show('directions',r.task);show('prize','');
  $('mapTabs').replaceChildren();
  for(let a=1;a<=6;a++){
@@ -1004,7 +1041,7 @@ function drawMap(){
    b.title='Act '+a+(artwork[a]?' · Game artwork':' · Campaign chart · Add your map under Artwork');
    $('mapTabs').append(b)
  }
- $('locate').disabled=here<0&&!routeGoal;
+ $('locate').disabled=here<0&&!routeGoal&&!pinned;
  if(compact)drawOverview(here,target,unchecked);
 }
 // The same image-space coordinate system is used for touch, drawing, fitting and scrolling.
@@ -1186,8 +1223,7 @@ $('network').onclick=e=>{if(!e.target.closest('button')&&inspecting){inspecting=
 // Fragment links also work in the existing iCUE widget, without restarting the helper.
 function startView({pathname,hash}=location){
  if(['#vaal','#atlas','#dashboard'].includes(hash))return 'dashboard';
- if(hash==='#map')return 'map';
- return pathname==='/widget'?'dashboard':'map'
+ return hash==='#map'||pathname==='/map'?'map':'overview'
 }
 function dashboard(){
  $('map').close();$('hero').hidden=true
@@ -1208,7 +1244,12 @@ window.addEventListener('hashchange',()=>{
  if(location.hash==='#build'){$('pace').hidden=true;openBuild();return}
  $('pace').hidden=true;
  if(location.hash==='#vaal'||location.hash==='#atlas')skin(linkedTheme());
- if(startView()==='map')dashboardMap();else dashboard()
+ if(startView()==='dashboard')dashboard();
+ else{
+   overview=startView()==='overview';
+   if(overview&&artLayer==='original')artLayer='route';
+   dashboardMap()
+ }
 });
 $('openMap').onclick=dashboardMap;
 $('goGuide').onclick=()=>{
@@ -1219,10 +1260,11 @@ function openPlanner(){inspecting=false;pinned=!auto;selected=current;mapAct=rou
 $('guideMap').onclick=()=>{
  openPlanner();inspecting=true;drawMap();
 };
-$('locate').onclick=()=>{routeGoal=null;panned=false;pinned=false;inspecting=false;drawMap()};
+$('locate').onclick=()=>{auto=true;routeGoal=null;panned=false;pinned=false;inspecting=false;render()};
 $('toDashboard').onclick=$('hideMap').onclick=dashboard;
 $('view').onclick=()=>{dashboard();choose(selected)};
 let artLayer=['original','route','guide'].includes(read('artLayer'))?read('artLayer'):'route';
+if(!standaloneMap&&artLayer==='original')artLayer='route';
 function setLayer(layer){
  artLayer=layer;save('artLayer',layer);panned=false;
  if(layer!=='guide'){

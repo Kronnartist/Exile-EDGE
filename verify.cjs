@@ -4,7 +4,7 @@ const file='campaign-test.tmp.html';
 async function exercise(){
  const errors=[],click=id=>document.getElementById(id).click();
  let total=0;
- for(const [pathname,hash,expected] of [['/widget','','dashboard'],['/map','','map'],['/','','map'],['/widget','#map','map'],['/map','#vaal','dashboard'],['/widget','#atlas','dashboard']]){
+ for(const [pathname,hash,expected] of [['/widget','','overview'],['/map','','map'],['/','','overview'],['/widget','#map','map'],['/map','#vaal','dashboard'],['/widget','#atlas','dashboard']]){
    if(window.testStartView({pathname,hash})!==expected)errors.push('start view '+pathname+hash);
  }
  const previous=window.fetch;
@@ -109,6 +109,11 @@ async function exercise(){
    click('locate');if(!document.querySelector('.here .boss i'))errors.push('marker missing');if($('place').textContent!=='Freythorn')errors.push('locate');
    if(document.querySelectorAll('.stream').length!==2||!$('routeHint').textContent.includes('Hunting Grounds › Ogham Farmlands'))errors.push('automatic route');
    if(a===1){
+    click('quickNext');if($('place').textContent!=='Ogham Farmlands')errors.push('widget next');
+    click('quickPrev');if($('place').textContent!=='Freythorn')errors.push('widget previous');
+    click('locate');click('quickStats');if($('pace').hidden)errors.push('widget stats');
+    click('paceClose');click('quickProfile');if(!$('quickProfile').textContent.includes('2'))errors.push('widget profile');
+    for(let i=0;i<4;i++)click('quickProfile');
     click('mapSkin');
     if($('place').textContent!=='Freythorn'||document.querySelectorAll('.stream').length!==2||!$('map').open)errors.push('theme lost route');
     click('mapSkin');click('mapEvidence');
@@ -150,7 +155,8 @@ async function exercise(){
  if($('map').open)errors.push('dashboard switch');
  click('vaal');click('openMap');
  if(!$('map').open||!document.body.classList.contains('vaal')||!$('routeHint').textContent.includes('Barya'))errors.push('dashboard lost active route');
- if($('mapHome').getBoundingClientRect().right>=$('worldTitle').getBoundingClientRect().left)errors.push('dashboard header overlap');
+ const bar=$('widgetBar').getBoundingClientRect();
+ if(!bar.width||$('mapHome').getBoundingClientRect().right>=bar.left||bar.right>=$('mapActions').getBoundingClientRect().left)errors.push('dashboard header overlap');
  click('focusMap');
  if(!document.querySelector('.mapMist'))errors.push('fog');
  click('focusMap');

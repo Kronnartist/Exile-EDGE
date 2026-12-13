@@ -518,3 +518,17 @@ button.snap:active{filter:brightness(1.55)}
 #map.overview #artLayers button{font-size:2.6cqh;min-height:6cqh;padding:.3cqh 1.4cqh}
 #map.overview #liveLine,#map.overview #nextLine{display:block;position:absolute;z-index:4;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:32%;font:3.15cqh/6cqh Georgia;color:#f5d99f;top:11cqh}
 #map.overview #nextLine{top:82cqh;max-width:60%;font-size:3.5cqh}
+
+/* Single-widget dashboard */
+#map:not(.overview) #quickFull,#map.overview #mapSkin{display:none}
+#map #widgetBar,#map #quickPrev,#map #quickNext,#map.overview #worldTitle{display:none}
+#map.overview #widgetBar{display:flex;top:1.35cqh;z-index:6;width:106cqh;height:8.3cqh;gap:1cqh}
+#map.overview #widgetBar button{width:auto;flex:1;height:100%;padding:0 1cqh;font-size:3.4cqh;white-space:nowrap}
+#map.overview #widgetBar button[aria-pressed=true]{color:var(--pale);background:linear-gradient(var(--soft),var(--panel));border-color:var(--gold);text-shadow:0 0 1.7cqh var(--glow)}
+#map.overview #widgetBar button[aria-pressed=true]:before{color:var(--glow)}
+#map #areaControls{display:flex;gap:.8cqh}
+#map #areaControls #view{flex:1}
+#map.overview #areaControls button{display:block;min-height:7cqh;font-size:2.85cqh;padding:.5cqh 1.1cqh;white-space:nowrap}
+#map.overview #areaControls button:disabled{opacity:.45}
+#map.overview #detail #prize{text-transform:none}
+#map.overview #detail #checklist button{min-height:6.6cqh}
