@@ -12,6 +12,10 @@ Designed for the **Corsair XENEON EDGE** touchscreen at 2560 × 720. It also run
 
 ## What you can do
 
+**Overview** keeps area instructions, the route, session stats, boss and reward totals, earlier checks and **Sync map** on one screen. Tap an earlier check to route to it. Scroll inside the checklist for longer lists. **Expand map** hides the side panels. Choose **Route** or **Guide** to return from **Original**.
+
+For crossed-skull detection, save a World Map under **Artwork** for each act and check the waypoint positions. Sync at the same zoom with overlapping terrain. The scanner checks fresh captures against the saved terrain and skips ambiguous matches. A crossed skull near an unlocked waypoint in a single-boss zone plus a logged visit can mark the boss **Likely**. Rewards need their own evidence. A missing icon leaves progress unchanged.
+
 | During your run | On the second screen |
 | --- | --- |
 | Find your next stop | **Plan** suggests the next area and up to three permanent rewards worth checking. |

@@ -81,6 +81,15 @@ assert.equal(recognize(hits('clearfellencampment freythorn jungle ruins azakbog'
 assert.equal(recognize(hits('clearfellencampment freythorn huntinggrounds')).act,1);
 assert.equal(recognize([]),null);
 const {inferredProgress}=require('./route.js');
+for(let act=1;act<=6;act++){
+ const {bosses}=require('./route.js');
+ const zone=routes.find(r=>r.act===act&&!r.side&&bosses[r.name]?.length===1);
+ const signals=['skull:'+zone.name];
+ assert.equal(inferredProgress({},signals).size,0);
+ const inferred=inferredProgress({visited:[routes.indexOf(zone)]},signals);
+ assert.deepEqual([...inferred.keys()],[zone.name+'|'+bosses[zone.name][0]]);
+}
+assert.equal(inferredProgress({visited:[lookup('Ogham Manor')]},['skull:Ogham Manor']).size,0);
 const actual={visited:[0,2,4,5,6,7,8,9,10,11,12,13],encounters:{'Freythorn|King in the Mists':'a','Riverbank|Bloated Miller':'a'},notifications:[]};
 assert.equal(inferredProgress(actual).has('Freythorn|King in the Mists'),false);
 const skulls=['Freythorn','Hunting Grounds'];

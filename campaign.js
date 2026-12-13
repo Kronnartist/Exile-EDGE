@@ -216,25 +216,105 @@ $('browse').onclick=()=>list(false,routes[current].act);$('rewards').onclick=()=
 $('mark').onclick=()=>toggle(routes[current]);$('close').onclick=()=>$('book').close();
 let frameTime=0;
 function likely(key){return inferred.has(key)&&!manual.has(key)&&!importedKey(key)}
+let iconReport=null;
+// Project saved zone pins into the new capture. Only the fresh pixels can
+// supply evidence. The saved image may belong to another character.
+function scanSkulls(base,frame,act,offset){
+ const source=toSurface(base.source),hit=offset||offsetOf(source,frame);
+ const h=950,w=Math.round(frame.width*h/frame.height);
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const g=canvas.getContext('2d');g.drawImage(frame,0,0,w,h);
+ const p=g.getImageData(0,0,w,h).data;
+ const fit=Math.min(2560/source.width,720/source.height)*source.height/h;
+ const points=base.pins.map(([x,y])=>[
+   Math.round((x-900)*2560/1800/fit+source.width*h/source.height/2-hit.x*h/96),
+   Math.round((y-260)*720/520/fit+h/2-hit.y*h/96)
+ ]);
+ const zones=routes.filter(r=>r.act===act&&!r.side);
+ const green=(x,y)=>p[4*(x+y*w)+1];
+ function crossed(x,y){
+   if(green(x,y)>50||green(x,y-15)<84||green(x,y+9)<60)return false;
+   let pale=0,jaw=0;
+   for(let j=-18;j<=-10;j+=4)for(let i=-6;i<=6;i+=3){
+     const k=4*(x+i+(y+j)*w);
+     if(p[k+1]>82&&p[k+1]<175&&Math.abs(p[k]-p[k+2])<26)pale++;
+   }
+   if(pale<12)return false;
+   for(const d of [-1,1]){
+     let dark=0;
+     for(let i=-10;i<=10;i+=2)if(green(x+i,y+i*d)<55)dark++;
+     if(dark<9)return false;
+   }
+   for(let j=7;j<=12;j+=2)for(let i=-4;i<=4;i+=2)if(green(x+i,y+j)>60)jaw++;
+   return jaw>=10;
+ }
+ const found=[];
+ for(const [i,[a,b]] of points.entries()){
+   const name=zones[i]?.name;
+   if(bosses[name]?.length!==1||a<25||b<25||a>=w-25||b>=h-25)continue;
+   // Require an unlocked blue waypoint near the calibrated position.
+   let blue=0;
+   for(let y=b-23;y<=b+23;y+=2)for(let x=a-23;x<=a+23;x+=2){
+     const k=4*(x+y*w);
+     if(p[k+2]>165&&p[k+2]-p[k]>60&&p[k+1]>90)blue++;
+   }
+   if(blue<24)continue;
+   search:for(let y=Math.max(24,b-125);y<Math.min(h-24,b+126);y++)
+     for(let x=Math.max(24,a-125);x<Math.min(w-24,a+126);x++){
+       if(!crossed(x,y))continue;
+       const distance=Math.hypot(x-a,y-b);
+       if(distance<43||distance>125||points.some(([u,v],j)=>j!==i&&Math.hypot(x-u,y-v)<distance+22))continue;
+       found.push('skull:'+name);break search;
+     }
+ }
+ return found;
+}
+function alignedAct(maps,frame,act){
+ const matches=[];
+ for(const [id,base] of Object.entries(maps)){
+   if((act&&+id!==act)||!base.source||!base.pins)continue;
+   try{
+     const source=toSurface(base.source);
+     matches.push({act:+id,base:{...base,source},offset:offsetOf(source,frame)})
+   }catch{}
+ }
+ return matches.length===1?matches[0]:null;
+}
 async function scanProgress(meta){
  const owner=evidenceOwner;
- if(!owner||!meta?.world||!meta.act||lastScan===owner+meta.at||document.hidden)return;
+ if(!owner||!meta?.world||document.hidden)return;
  if(meta.owner&&meta.owner!==owner)return;
- lastScan=owner+meta.at;
+ const key=JSON.stringify([owner,meta.at,Object.values(artwork).map(a=>a.key)]);
+ if(lastScan===key)return;
+ lastScan=key;
+ const zones=[...(meta.cleared||[])];
+ let act=meta.act,message=act===1?'Act I scan':'Save map in Artwork for skull scans';
  try{
-   const zones=[...(meta.cleared||[])];
    if(meta.act===1){
      const res=await fetch('/sync/frame?v='+meta.at,{cache:'no-store'});
      if(!res.ok)throw Error();
      const bitmap=await createImageBitmap(await res.blob());
      try{zones.push(...actOneIcons(bitmap))}finally{bitmap.close()}
    }
-   if(evidenceOwner!==owner||raw.sync?.latest?.at!==meta.at)return;
+   if(act?artwork[act]?.source:Object.keys(artwork).length){
+     const frame=await snappedFrame(meta);
+     const match=alignedAct(artwork,frame,act);
+     if(match){
+       act=match.act;
+       zones.push(...scanSkulls(match.base,frame,act,match.offset));
+       message='Map aligned';
+     }else message='Map unaligned · Sync at saved zoom';
+   }
+ }catch{message='Frame unavailable';setTimeout(()=>{if(lastScan===key)lastScan=''},15000)}
+   if(lastScan!==key||evidenceOwner!==owner||raw.sync?.latest?.at!==meta.at)return;
+   const skulls=new Set(zones.filter(z=>!z.includes('|')&&!z.startsWith('reward:')).map(z=>z.replace(/^skull:/,'')));
+   const scanned=skulls.size||message==='Map aligned';
+   iconReport={owner,act,at:meta.at,text:scanned?message+' · '+skulls.size+' crossed skull'+(skulls.size===1?'':'s'):message};
    const merged=[...new Set([...mapEvidence,...zones])];
    if(merged.length!==mapEvidence.length){
-     mapEvidence=merged;save('icons-'+owner,JSON.stringify(merged));render();syncUI();
+     mapEvidence=merged;save('icons-'+owner,JSON.stringify(merged));render();
    }
- }catch{setTimeout(()=>{if(lastScan===owner+meta.at)lastScan=''},15000)}
+ syncUI();
 }
 let frameURL,frameRequest,failedAt=0,shownMap=false,returnToWorld=false,requestedStop=null;
 function mapTools(on){
@@ -319,13 +399,13 @@ function zoomFrame(on){
 }
 $('zoomFrame').onclick=()=>zoomFrame(!$('frameBox').classList.contains('zoom'));
 for(const button of snaps)button.onclick=async()=>{
- openCapture();
+ if(button.id!=='quickSync')openCapture();
  if(!raw.sync){show('scanState','Server unavailable');return}
  capturingUntil=Date.now()+12000;syncUI();
  try{
    const res=await fetch('/sync/capture',{method:'POST'});
    if(!res.ok)throw Error();
- }catch{capturingUntil=0;show('scanState','Capture unavailable');for(const b of snaps)b.disabled=false}
+ }catch{capturingUntil=0;show('quickScan','Capture unavailable');show('scanState','Capture unavailable');for(const b of snaps)b.disabled=false}
 };
 const captureMessages={
  waiting:['Waiting for PoE2','Keep the game visible. Tap Sync Map to capture it from this screen.'],
@@ -339,6 +419,7 @@ const captureMessages={
 let progressAct=1;
 function syncUI(){
  const sync=raw.sync;
+ if(!sync)show('quickScan','Capture unavailable');
  if($('artDialog').open)$('artSync').disabled=!sync?.latest?.world;
  if(!sync)return;
  const meta=sync.latest;
@@ -359,10 +440,14 @@ function syncUI(){
    const next=here>=0?nextStep(here,done,log,true).target:null;
    const guidance=here<0?'Open Route guide for your next stop.':
      'Last logged · '+routes[here].name+(next?' → '+next.name:'');
-   show('scanHint',(meta.act?'Act '+meta.act+' · ':'')+new Date(meta.at).toLocaleTimeString()+' · '+(!evidenceOwner?'Select character history in Evidence to match icons.':guidance));
+   const report=iconReport?.owner===evidenceOwner&&iconReport.at===meta.at?iconReport.text:guidance;
+   show('scanHint',(meta.act?'Act '+meta.act+' · ':'')+new Date(meta.at).toLocaleTimeString()+' · '+(!evidenceOwner?'Select character history in Evidence to match icons.':report));
  }
  const progress=$('mapProgress');
- progressAct=meta?.act||routes[locate()]?.act||routes[current]?.act||1;
+ const result=meta&&iconReport?.owner===evidenceOwner&&iconReport.at===meta.at?iconReport:null;
+ progressAct=meta?.act||result?.act||routes[locate()]?.act||routes[current]?.act||1;
+ show('quickScan',busy?'Capturing…':result?(result.act?'Act '+romans[result.act-1]+' · ':'')+result.text:
+   meta?.world&&!evidenceOwner?'Choose character in Evidence':$('scanState').textContent);
  progress.hidden=false;
  {
    const all=routes.filter(r=>r.act===progressAct).flatMap(objectives);
@@ -744,6 +829,43 @@ function mapLinks(act,n){
  const branches={2:[4,7],3:[3,6,12],5:[8]}[act]||[];
  return Array.from({length:Math.max(0,n-1)},(_,i)=>[branches.includes(i)?i-1:i,i+1]);
 }
+let overview=read('overview')!=='0';
+$('overviewToggle').onclick=()=>{
+ overview=!overview;save('overview',+overview);panned=false;drawMap()
+};
+function drawOverview(here,target,unchecked){
+ const area=routes[here],items=objectivesByZone.filter(o=>o.r.act===mapAct&&!o.r.side);
+ if(target&&target!==routes[selected]&&objectives(routes[selected]).length<2){
+   show('prize','Next stop   ›   '+target.name);
+   if(!objectives(routes[selected]).length){
+     const hint=document.createElement('p');hint.textContent=target.task;$('prize').append(hint);
+   }
+ }
+ show('liveLine',[log.className,log.level?'Lv. '+log.level:'',area?'Last seen · '+area.name:'Waiting for area'].filter(Boolean).join('   ◆   '));
+ drawOverviewStats();
+ show('actStatus','Act '+romans[mapAct-1]+'   ◆   '+$('realm').textContent);
+ $('checkTotals').replaceChildren(...['Boss','Reward'].map(kind=>{
+   const group=items.filter(o=>o.kind===kind),confirmed=group.filter(o=>verified(o.key)).length;
+   const b=worldButton((kind==='Boss'?'Bosses':'Rewards')+'   '+confirmed+'/'+group.length,()=>{
+     filter='Progress';reviewList();$('audit').showModal()
+   });
+   const bar=document.createElement('progress');bar.max=group.length||1;bar.value=confirmed;b.append(bar);return b;
+ }));
+ const stops=$('quickStops'),heading=document.createElement('small'),scroll=stops.scrollTop;
+ const likelyItems=items.filter(o=>likely(o.key));
+ heading.textContent='Earlier checks · '+unchecked.length+'     /     Likely · '+likelyItems.length;
+ stops.replaceChildren(heading);
+ const rows=[...unchecked].sort((a,b)=>Number(b.kind==='Reward')-Number(a.kind==='Reward')||b.i-a.i);
+ for(const o of [...rows,...likelyItems.map(o=>({...o,i:o.index}))]){
+   const b=worldButton((likely(o.key)?'≈ ':o.kind==='Reward'?'◇ ':'⚔ ')+o.name,()=>navigateObjective({...o,r:routes[o.i],index:o.i}));
+   b.title=routes[o.i].name;stops.append(b);
+ }
+ if(!rows.length&&!likelyItems.length)stops.append(document.createTextNode(area?'No earlier checks in this act':'Waiting for game history'));
+ stops.scrollTop=stops.dataset.act===String(mapAct)?scroll:0;stops.dataset.act=mapAct;
+}
+function drawOverviewStats(){
+ show('nextLine',['Area level '+(log.areaLevel||'—'),'Session '+clockText(),'Deaths '+(log.displayName?log.deaths??0:'—'),'Route seen '+Math.round(chapter.filter(seenZone).length/chapter.length*100)+'%'].join('     ◆     '));
+}
 function drawMap(){
  const position=locate();
  const here=routes[position]?.side&&lookup(log.field||'')>=0?lookup(log.field):position;
@@ -778,7 +900,12 @@ function drawMap(){
  const art=artwork[mapAct];
  const map=$('map');
  map.classList.toggle('gameArt',!!art);
- map.classList.toggle('sideTools',!!art&&(art.canvas.dataset.rails==='yes'||artLayer==='original'));
+ const compact=overview&&(!art||artLayer!=='original');
+ map.classList.toggle('overview',compact);
+ $('overviewToggle').hidden=!!art&&artLayer==='original';
+ $('overviewToggle').setAttribute('aria-pressed',compact);
+ show('overviewToggle',compact?'Expand map':'Overview');
+ map.classList.toggle('sideTools',!compact&&!!art&&(art.canvas.dataset.rails==='yes'||artLayer==='original'));
  map.classList.toggle('fitOriginal',!!art&&art.canvas.dataset.rails!=='yes'&&artLayer==='original');
  map.dataset.layer=art?artLayer:'guide';
  $('artLayers').hidden=!art;
@@ -878,6 +1005,7 @@ function drawMap(){
    $('mapTabs').append(b)
  }
  $('locate').disabled=here<0&&!routeGoal;
+ if(compact)drawOverview(here,target,unchecked);
 }
 // The same image-space coordinate system is used for touch, drawing, fitting and scrolling.
 let chart=null,worldSelection=-1,placing=-1,worldPanel='',focusKey='';
@@ -1340,7 +1468,7 @@ function drawHero(){
 }
 $('heroOpen').onclick=()=>{$('hero').hidden=!$('hero').hidden;inspecting=false;drawMap()};
 $('heroClose').onclick=()=>{$('hero').hidden=true};
-setInterval(()=>{if($('map').open&&!$('hero').hidden)drawHero()},30000);
+setInterval(()=>{if($('map').open){if(!$('hero').hidden)drawHero();if(overview)drawOverviewStats()}},30000);
 const tactics={
  'Kabala':'Physical defence · When the bone cage rises, find the open exit before the blast.',
  'Azarian':'Fire resistance · Keep the fight near the centre. Breaking the corner pots leaves burning ground.',
@@ -1415,7 +1543,8 @@ grid.onpointermove=e=>{
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!blockTap&&Math.hypot(dx,dy)<9)return;
  grid.setPointerCapture(e.pointerId);blockTap=panned=true;grid.classList.add('dragging');
- cx=drag.cx+dx*100/grid.clientWidth;cy=drag.cy+dy*100/grid.clientHeight;moveCamera()
+ const box=grid.getBoundingClientRect();
+ cx=drag.cx+dx*100/box.width;cy=drag.cy+dy*100/box.height;moveCamera()
 };
 grid.onpointerup=grid.onpointercancel=()=>{drag=null;grid.classList.remove('dragging');setTimeout(()=>blockTap=false,80)};
 

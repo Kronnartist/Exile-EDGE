@@ -92,6 +92,16 @@ footer .flex{gap:2cqh}
 <dialog id="book"><article><h3 id="title"></h3><button id="close">Close ×</button></article><div id="tabs"></div><div id="rows"></div></dialog>
 <dialog id="map" aria-label="Campaign world">
 <div id="atlasGrid"><div id="network"></div></div>
+<button id="overviewToggle" aria-pressed="true">Expand map</button>
+<aside id="overviewRail">
+ <div id="actStatus"></div>
+ <div id="checkTotals"></div>
+ <div id="quickStops"></div>
+ <div id="quickScan"></div>
+ <button class="snap" id="quickSync">Sync map</button>
+</aside>
+<div id="liveLine"></div>
+<div id="nextLine"></div>
 <div id="bezel"></div>
 <div id="artLayers" hidden aria-label="Game artwork overlays"><button id="artOriginal">Original</button><button id="artRoute">Route</button><button id="artGuide">Guide</button></div>
 <div id="worldTitle"><svg viewBox="0 0 150 56" class="filigree" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M1 27 Q38 22 48 28T88 25Q135 4 137 28 Q137 46 117 37C104 29 120 16 125 28M17 32 Q61 21 76 34 T119 41Q148 51 146 28T119 15Q93 12 91 22T109 22M48 27Q78 4 89 20 Q97 33 80 30 T73 17"/><path stroke-width="2.3" d="M140 31 Q129 4 113 14T85 26Q50 13 26 27M58 27Q82 40 105 32T143 32"/><path d="M47 28L71 35L99 30L128 53L139 38M57 28L105 22L124 3L140 18"/></g><path fill="currentColor" d="M20 28L49 24L54 28L49 32ZM106 28L115 21L122 28L115 35Z"/></svg><strong>World</strong><svg viewBox="0 0 150 56" class="filigree" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M1 27 Q38 22 48 28T88 25Q135 4 137 28 Q137 46 117 37C104 29 120 16 125 28M17 32 Q61 21 76 34 T119 41Q148 51 146 28T119 15Q93 12 91 22T109 22M48 27Q78 4 89 20 Q97 33 80 30 T73 17"/><path stroke-width="2.3" d="M140 31 Q129 4 113 14T85 26Q50 13 26 27M58 27Q82 40 105 32T143 32"/><path d="M47 28L71 35L99 30L128 53L139 38M57 28L105 22L124 3L140 18"/></g><path fill="currentColor" d="M20 28L49 24L54 28L49 32ZM106 28L115 21L122 28L115 35Z"/></svg><span id="actRoman">Act I</span><button id="hideMap" aria-label="Close map">×</button></div>

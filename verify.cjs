@@ -101,7 +101,7 @@ async function exercise(){
      const labels=[...$('network').querySelectorAll('.caption')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.getBoundingClientRect());
      if(labels.some((r,j)=>r.left<bounds.left||r.right>bounds.right||r.bottom>bounds.bottom||labels.slice(j+1).some(q=>q.left<r.right&&r.left<q.right&&q.top<r.bottom&&r.top<q.bottom)))errors.push([theme,a,'label bounds']);
      if(!$('network').querySelector('canvas')||!$('network').querySelector('.trails path'))errors.push('art missing');
-     for(const t of [$('detail'),$('map')])if(t.scrollHeight>t.clientHeight+2||t.scrollWidth>t.clientWidth+2)errors.push([theme,a,t.id||t.textContent]);
+     for(const t of [$('detail'),$('map'),$('overviewRail'),$('liveLine'),$('nextLine')])if(t.scrollHeight>t.clientHeight+2||t.scrollWidth>t.clientWidth+2)errors.push([theme,a,t.id,rows[i].name]);
    }
    click('locate');if(!document.querySelector('.here .boss i'))errors.push('marker missing');if($('place').textContent!=='Freythorn')errors.push('locate');
    if(document.querySelectorAll('.stream').length!==2||!$('routeHint').textContent.includes('Hunting Grounds › Ogham Farmlands'))errors.push('automatic route');
@@ -223,6 +223,30 @@ async function exercise(){
  $('buildText').value='Test guide\n5 | Gem | Example\n21 | Gear | Upgrade';click('buildSave');await settle();
  if($('buildEditor').open||$('buildName').textContent!=='Test guide'||!$('buildUpcoming').textContent.includes('Upgrade'))errors.push('guide update');
  click('buildTheme');fit('buildView');click('buildClose');
+ try{
+  const source=document.createElement('canvas');source.width=2320;source.height=950;
+  const g=source.getContext('2d');
+  for(let y=0;y<950;y+=30)for(let x=0;x<2320;x+=30){
+   g.fillStyle='hsl(30 50% '+(10+Math.floor(25*(1+Math.sin(x*y+13*x+y))))+'%)';g.fillRect(x,y,30,30)
+  }
+  const frame=source.cloneNode(),f=frame.getContext('2d');
+  f.drawImage(source,-99,0);f.fillStyle='#10acff';f.fillRect(1049,463,25,25);
+  const base={source,pins:[[900,260]]};
+  if(matchFixture({2:base},frame,null)?.act!==2||matchFixture({2:base,3:base},frame,null)||matchFixture({2:base},frame,1))errors.push('ambiguous map alignment');
+  if(scanFixture(base,frame,2).length)errors.push('empty waypoint');
+  f.fillStyle='#787878';f.fillRect(1116,390,28,36);
+  if(scanFixture(base,frame,2).length)errors.push('uncrossed icon');
+  f.strokeStyle='#171717';f.lineWidth=5;f.beginPath();
+  for(const d of [-1,1]){f.moveTo(1118,410-12*d);f.lineTo(1142,410+12*d)}
+  f.stroke();
+  for(let a=1;a<=6;a++){
+    const list=routes.filter(r=>r.act===a&&!r.side),i=list.findIndex(r=>bosses[r.name]?.length===1);
+    const pins=list.map((_,j)=>j===i?[900,260]:[150,150]);
+    if(scanFixture({source,pins},frame,a).join()!=='skull:'+list[i].name)errors.push('skull act '+a);
+  }
+  if(scanFixture({source,pins:[[900,260],[970,260]]},frame,2).length)errors.push('ambiguous skull');
+  if(scanFixture({source:frame,pins:[[847,260]]},source,2).length)errors.push('saved skull reused');
+ }catch(e){errors.push('skull fixture '+e.message)}
  const pic=document.createElement('canvas');pic.width=928;pic.height=380;
  const g=pic.getContext('2d');g.fillStyle='#625031';g.fillRect(0,0,pic.width,pic.height);
  for(let a=1;a<=6;a++){
@@ -235,11 +259,15 @@ async function exercise(){
   click('artRoute');$('network').querySelectorAll('button')[3].click();
   if(!$('map').classList.contains('inspect')||!$('network').querySelector('.stream'))errors.push('interactive route '+a);
   click('fold');click('artGuide');
+  if(!$('map').classList.contains('overview')||!$('detail').clientWidth||!$('overviewRail').clientWidth||!$('quickSync').clientWidth)errors.push('overview panels');
+  click('overviewToggle');
+  if($('overviewRail').clientWidth)errors.push('expand map');
+  click('overviewToggle');
   if(getComputedStyle($('network').querySelector('.medal')).display==='none')errors.push('guide icons');
  }
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
-const chart=fs.readFileSync('campaign.js','utf8').replace('skin(linkedTheme());poll();','window.installTestArt=(a,image)=>artwork[a]={canvas:mountTerrain(image)};skin(linkedTheme());poll();');
+const chart=fs.readFileSync('campaign.js','utf8').replace('skin(linkedTheme());poll();','window.matchFixture=alignedAct;window.scanFixture=scanSkulls;window.installTestArt=(a,image)=>artwork[a]={canvas:mountTerrain(image)};skin(linkedTheme());poll();');
 fs.writeFileSync(file,html.replace('<script src="campaign.js"></script>',()=>'<script>'+chart+'</script>').replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));
 try{
 for(const size of ['2560,720','1707,480']){

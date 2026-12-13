@@ -485,3 +485,36 @@ button.snap:active{filter:brightness(1.55)}
 #map.fitOriginal{background:#0c0a09}
 #map.gameArt[data-layer=original] #network{transition:none}
 #map.sideTools #mapTabs button.hasMap{border-bottom-color:#ffdf8b}
+
+/* Keep the chart at its native aspect ratio between two touch panels. */
+#map #overviewToggle{position:absolute;z-index:6;top:10.6cqh;left:19%;font-size:2.7cqh;min-height:6cqh;padding:.3cqh 2cqh}
+#map:not(.overview) #overviewToggle{top:1.6cqh;left:32%;font-size:2.45cqh}
+#map.sideTools #overviewToggle{left:auto;right:3cqh;top:13cqh;width:46cqh}
+#overviewRail,#liveLine,#nextLine{display:none}
+#map.overview #county,#map.overview #fold,#map.overview #fieldNotes{display:none}
+#map.overview #atlasGrid{transform:scale(.63);outline:.5cqh double #ac9367}
+#map.overview #detail,#map.overview #overviewRail{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:1cqh;top:11.5cqh;height:76cqh;max-height:76cqh;left:.75%;right:auto;width:17.1%;padding:2cqh;z-index:5;color:#f2dfbd;border:.55cqh double var(--gilt);background:radial-gradient(ellipse at top,var(--soft),transparent 74%),#100f0d;box-shadow:inset 0 0 4cqh #000}
+#map.overview #overviewRail{right:.75%;left:auto;text-align:center}
+#map.overview #detail #place{font-size:4.3cqh;line-height:1.03}
+#map.overview #detail #directions{font:2.95cqh/1.2 'Segoe UI',sans-serif}
+#map.overview #detail #where,#map.overview #quickStops small{font:small-caps 2.9cqh Georgia;letter-spacing:.03em;color:#d8b77f}
+#map.overview #checklist button,#map.overview #quickStops button{font:2.75cqh/1.13 'Segoe UI',sans-serif;min-height:7cqh;padding:.7cqh 1.3cqh;text-align:left;white-space:normal}
+#map.overview #view,#map.overview #quickSync{min-height:8cqh;font-size:3.2cqh;color:var(--gold)}
+#map.overview #actStatus{font:small-caps 3.9cqh Georgia;color:var(--gold)}
+#checkTotals{display:grid;grid-template-columns:1fr 1fr;gap:1cqh}
+#map #checkTotals button{font-size:2.9cqh;letter-spacing:0;padding:1cqh .4cqh}
+#checkTotals progress{width:90%;height:.9cqh;display:block;margin:1cqh auto 0;accent-color:#c99e56}
+#map.overview #actRoman{display:none}
+#map.overview #prize{border-top:1px solid #806846;padding-top:1.4cqh;font:3cqh Georgia;color:var(--gold);letter-spacing:0}
+#map.overview #prize p{margin-top:1cqh;font:2.7cqh/1.18 'Segoe UI',sans-serif;color:#dfc79a}
+#map.overview #checklist:empty{display:none}
+#map.overview #overviewRail{background:radial-gradient(ellipse at top,var(--soft),transparent 74%),#100f0d}
+#quickStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:.8cqh;font:2.6cqh 'Segoe UI',sans-serif;overflow-y:auto;max-height:36cqh;scrollbar-width:thin;scrollbar-color:#bba47a #19120e}
+#quickStops small{grid-column:1/-1;position:sticky;top:0;background:#141310;padding:.6cqh 0}
+#map.overview #quickStops button{font-size:2.55cqh;overflow-wrap:anywhere}
+#quickStops small:only-child,#quickStops button:last-child:nth-child(even){grid-column:1/-1}
+#quickScan{font:2.65cqh/1.14 'Segoe UI',sans-serif;color:#d7be92}
+#map.overview #artLayers:not([hidden]){left:auto;right:19%;top:10.5cqh}
+#map.overview #artLayers button{font-size:2.6cqh;min-height:6cqh;padding:.3cqh 1.4cqh}
+#map.overview #liveLine,#map.overview #nextLine{display:block;position:absolute;z-index:4;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:32%;font:3.15cqh/6cqh Georgia;color:#f5d99f;top:11cqh}
+#map.overview #nextLine{top:82cqh;max-width:60%;font-size:3.5cqh}
