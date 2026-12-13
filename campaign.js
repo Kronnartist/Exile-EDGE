@@ -415,7 +415,7 @@ async function poll(){
  // Capture timestamps change while the World map is open. They do not change campaign progress.
  const {sync,...campaign}=raw;
  const key=JSON.stringify(campaign);if(last!==key){render();last=key}
- if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open)openPlanner();
+ if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open&&startView()==='map')openPlanner();
  first=false;syncUI();
  setTimeout(poll,1000);
 }
@@ -1040,7 +1040,34 @@ $('names').onclick=()=>{namesOn=!namesOn;$('names').setAttribute('aria-pressed',
 $('gaps').onclick=()=>{missedOn=!missedOn;$('gaps').setAttribute('aria-pressed',missedOn);drawMap()};
 $('fold').onclick=()=>{inspecting=false;drawMap()};
 $('network').onclick=e=>{if(!e.target.closest('button')&&inspecting){inspecting=false;drawMap()}};
-$('openMap').onclick=()=>openPlanner();
+// Fragment links also work in the existing iCUE widget, without restarting the helper.
+function startView(){
+ if(['#vaal','#atlas','#dashboard'].includes(location.hash))return 'dashboard';
+ if(location.hash==='#map'||location.pathname==='/map')return 'map';
+ return location.pathname==='/widget'&&read('widgetPage')==='dashboard'?'dashboard':'map'
+}
+function rememberView(view){
+ if(location.pathname==='/widget'&&!location.hash)save('widgetPage',view)
+}
+function dashboard(){
+ $('map').close();$('hero').hidden=true;rememberView('dashboard')
+}
+function dashboardMap(){
+ rememberView('map');
+ if(routeGoal&&routeGoal.owner===checkKey()&&!verified(routeGoal.key)){
+   selected=routeGoal.index;pinned=true;inspecting=false;mapAct=routes[selected].act;
+   $('map').open=true;drawMap()
+ }else openPlanner()
+}
+function linkedTheme(){
+ return location.hash==='#vaal'||(location.hash!=='#atlas'&&read('theme')==='vaal')
+}
+window.addEventListener('hashchange',()=>{
+ if(!['/map','/widget','/'].includes(location.pathname))return;
+ if(location.hash==='#vaal'||location.hash==='#atlas')skin(linkedTheme());
+ if(startView()==='map')dashboardMap();else dashboard()
+});
+$('openMap').onclick=dashboardMap;
 $('goGuide').onclick=()=>{
  
  $('syncPanel').close();$('sources').close();if(!$('map').open)openPlanner();
@@ -1050,8 +1077,8 @@ $('guideMap').onclick=()=>{
  openPlanner();inspecting=true;drawMap();
 };
 $('locate').onclick=()=>{routeGoal=null;panned=false;pinned=false;inspecting=false;drawMap()};
-$('hideMap').onclick=()=>$('map').close();
-$('view').onclick=()=>{$('map').close();choose(selected)};
+$('toDashboard').onclick=$('hideMap').onclick=dashboard;
+$('view').onclick=()=>{dashboard();choose(selected)};
 const artwork={},artDialog=$('artDialog'),preview=$('artPreview'),zone=$('artZone');
 let draft,revision=0;
 function mountTerrain(image){
@@ -1622,6 +1649,6 @@ $('fightDone').onclick=()=>{
 };
 setInterval(tickFight,1000);
 
-skin(read('theme')==='vaal');poll();
+skin(linkedTheme());poll();
 })();
 

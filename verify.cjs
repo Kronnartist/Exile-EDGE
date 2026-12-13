@@ -142,7 +142,13 @@ async function exercise(){
  $('entries').children[6].lastElementChild.click();
  if($('ledger').open||!$('place').textContent.includes('Passage'))errors.push('navigate');
  if($('locate').textContent!=='End route'||!$('routeHint').textContent.includes('Barya'))errors.push('missing objective');
- click('fold');click('focusMap');
+ click('fold');
+ click('toDashboard');
+ if($('map').open)errors.push('dashboard switch');
+ click('vaal');click('openMap');
+ if(!$('map').open||!document.body.classList.contains('vaal')||!$('routeHint').textContent.includes('Barya'))errors.push('dashboard lost active route');
+ if($('mapHome').getBoundingClientRect().right>=$('worldTitle').getBoundingClientRect().left)errors.push('dashboard header overlap');
+ click('focusMap');
  if(!document.querySelector('.mapMist'))errors.push('fog');
  click('focusMap');
  click('locate');click('heroOpen');click('heroBoss');

@@ -383,3 +383,10 @@ button.snap:active{filter:brightness(1.55)}
 #fightDone{background:linear-gradient(#853e29,#36120c)}
 @media(prefers-reduced-motion:no-preference){#fight:not([hidden]) #crest svg{animation:bossEntry .5s ease-out}}
 @keyframes bossEntry{from{opacity:0;transform:scale(1.16)}to{opacity:1;transform:scale(1)}}
+
+#mapHome{display:flex;position:absolute;z-index:5;top:1.7cqh;left:2cqh;gap:1cqh;align-items:center}
+#map #mapHome #gaps{position:static}
+#map #toDashboard{display:flex;align-items:center;gap:1.3cqh;font:small-caps 3.4cqh Georgia;color:#ffe6ae;background:linear-gradient(#59432b,#251a10);border-color:#be995c}
+#map #toDashboard svg{width:4.6cqh;height:4.6cqh;fill:none;stroke:currentColor;stroke-width:1.2}
+.vaal #map #toDashboard{background:linear-gradient(#69291e,#270e0a)}
+#map #toDashboard:is(:hover,:focus-visible){border-color:#ffdf96;box-shadow:inset 0 0 2.5cqh #ffbd534a}

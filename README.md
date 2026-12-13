@@ -70,3 +70,6 @@ Under **Bonuses → Totals**, review confirmed effects across the campaign or ch
 
 Additional encounter references include [Rudja](https://www.poe2wiki.net/wiki/Rudja%2C_the_Dread_Engineer), [Act II mechanics](https://www.poe-vault.com/poe2/guides/act-2-boss-guide) and [Balbala](https://poe2.stratlore.com/en/bosses/balbala-the-traitor/).
 
+### Dashboard shortcuts
+
+Tap **Dashboard** at the top left of the map and **Map** on the dashboard to return. The plain [widget](http://127.0.0.1:8792/widget) remembers the last page chosen with those controls in the current browser or iCUE profile. To force a starting view, use [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [dashboard with saved theme](http://127.0.0.1:8792/widget#dashboard) or [map](http://127.0.0.1:8792/map).
