@@ -142,6 +142,7 @@ function render(){
  if($('ledger').open)drawLedger();
  if($('sumPanel').open)drawTotals();
  if(!$('pace').hidden)drawPace();
+ drawBuild();
  if($('journey').open)drawJourney();
  checkEncounter();
  if($('syncPanel').open)drawWorld();
@@ -417,6 +418,7 @@ async function poll(){
  const {sync,...campaign}=raw;
  const key=JSON.stringify(campaign);if(last!==key){render();last=key}
  if(first&&location.hash==='#stats')openPace();
+ if(first&&location.hash==='#build')openBuild();
  if(first&&['/map','/widget','/'].includes(location.pathname)&&!$('map').open&&startView()==='map')openPlanner();
  first=false;syncUI();
  setTimeout(poll,1000);
@@ -1066,7 +1068,9 @@ function linkedTheme(){
 }
 window.addEventListener('hashchange',()=>{
  if(!['/map','/widget','/'].includes(location.pathname))return;
+ $('buildView').hidden=true;
  if(location.hash==='#stats'){openPace();return}
+ if(location.hash==='#build'){$('pace').hidden=true;openBuild();return}
  $('pace').hidden=true;
  if(location.hash==='#vaal'||location.hash==='#atlas')skin(linkedTheme());
  if(startView()==='map')dashboardMap();else dashboard()
@@ -1608,7 +1612,7 @@ function openFight(o,live,stamp){
  show('fightReward',o.r.bonus||'Campaign progress');
  show('fightTask',o.r.task);
  $('fightDone').hidden=!live;$('fightNext').hidden=live;
- show('fightExit',!$('pace').hidden?'Back to stats ×':$('map').open?'Back to map ×':'Back to guide ×');
+ show('fightExit',!$('buildView').hidden?'Back to build ×':!$('pace').hidden?'Back to stats ×':$('map').open?'Back to map ×':'Back to guide ×');
  $('fight').hidden=false;tickFight()
 }
 function tickFight(){
@@ -1714,6 +1718,123 @@ $('timer').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();op
 $('paceClose').onclick=()=>$('pace').hidden=true;
 $('paceTheme').onclick=()=>skin(!document.body.classList.contains('vaal'));
 setInterval(tickPace,1000);
+
+let buildData,buildSlot='',buildSelection=null,buildBusy=false,buildFetch=0,buildDraft='';
+const slotForGuide=()=>profile+'/'+(raw.characterKey||evidenceKey()||'guest');
+function drawBuild(){
+ if($('buildView').hidden)return;
+ const slot=slotForGuide();
+ if(buildSlot!==slot){
+  buildSlot=slot;buildData=null;buildSelection=null;
+  if($('buildEditor').open)show('buildFeedback','Profile changed. Export your draft or cancel and reopen.');
+  show('buildName','Build guide');show('buildStatus','Loading profile '+profile);
+  for(const id of ['buildSteps','buildTasks','buildUpcoming','buildNotice'])$(id).replaceChildren();
+  $('buildEdit').disabled=true;loadBuild();return
+ }
+ if(!buildData)return;
+ const {name,items}=EdgeBuild.parse(buildData.text),checks=new Set(buildData.checked);
+ const levels=[...new Set(items.map(x=>x.level))],live=log.level||0;
+ const level=buildSelection??live;
+ const due=items.filter(x=>x.level<=level),remaining=due.filter(x=>!checks.has(x.id));
+ const upcoming=items.filter(x=>x.level>level&&!checks.has(x.id));
+ show('buildName',name);
+ show('buildStatus','Profile '+profile+' · '+(log.displayName||connected?.name||'Unidentified')+' · '+(live?'Level '+live:'Level unknown'));
+ show('buildCurrent',buildSelection?'Level '+level+' plan':live?'Due now · '+remaining.length:'Choose a milestone');
+ show('buildNotice',(buildSelection?'Preview · ':'')+checks.size+' / '+items.length+' checked · '+(slot.endsWith('/guest')?'Guest checks stay separate until a character is identified.':'Guide shared by profile. Checks saved per character.'));
+ show('buildTheme',document.body.classList.contains('vaal')?'Atlas':'Vaal');
+ $('buildFollow').setAttribute('aria-pressed',!buildSelection);
+ $('buildEdit').disabled=false;
+ const steps=$('buildSteps'),old=steps.scrollTop;
+ steps.replaceChildren(...levels.map(n=>{
+  const group=items.filter(x=>x.level===n),count=group.filter(x=>checks.has(x.id)).length;
+  const b=worldButton('Level '+n+'   ·   '+count+'/'+group.length,()=>{buildSelection=n;drawBuild()});
+  b.setAttribute('aria-pressed',n===(buildSelection??levels.filter(x=>x<=live).at(-1)));return b
+ }));
+ steps.scrollTop=old;
+ const activeStep=steps.querySelector('[aria-pressed=true]');
+ if(activeStep&&steps.dataset.selected!==activeStep.textContent.split('·')[0]){
+  steps.dataset.selected=activeStep.textContent.split('·')[0];
+  activeStep.scrollIntoView({block:'nearest'})
+ }
+ function goal(x,future){
+  const b=worldButton('',()=>{
+   if(future){buildSelection=x.level;drawBuild();return}
+   saveBuild({id:x.id,done:!checks.has(x.id)})
+  });
+  const tag=document.createElement('small'),note=document.createElement('span');
+  tag.textContent=(future?'› ':checks.has(x.id)?'✓ ':'◇ ')+x.level+' · '+x.kind;note.textContent=x.note;
+  b.append(tag,note);if(!future)b.setAttribute('aria-pressed',checks.has(x.id));return b
+ }
+ const active=buildSelection?items.filter(x=>x.level===level):[...remaining.sort((a,b)=>b.level-a.level),...due.filter(x=>checks.has(x.id))];
+ $('buildTasks').replaceChildren(...active.map(x=>goal(x,false)));
+ $('buildUpcoming').replaceChildren(...upcoming.map(x=>goal(x,true)));
+ if(!active.length)show('buildTasks',live?'No goals due at this level.':'Select a level on the left until a level-up is logged.');
+ if(!upcoming.length)show('buildUpcoming','No later goals in this guide.')
+}
+async function loadBuild(){
+ if(buildBusy||$('buildEditor').open||$('buildView').hidden)return;
+ const slot=buildSlot,id=++buildFetch;
+ try{
+  const res=await fetch('/build/'+slot,{signal:AbortSignal.timeout(4000)});
+  if(!res.ok)throw Error();
+  const data=await res.json();EdgeBuild.parse(data.text);
+  if(slot!==buildSlot||id!==buildFetch||$('buildEditor').open)return;
+  if(JSON.stringify(data)!==JSON.stringify(buildData)||$('buildEdit').disabled){buildData=data;drawBuild()}
+ }catch{
+  if(slot===buildSlot&&id===buildFetch){$('buildEdit').disabled=true;show('buildStatus','Build helper unavailable · Restart Exile EDGE')}
+ }
+}
+async function saveBuild(change){
+ if(buildBusy||!buildData||slotForGuide()!==buildSlot)return;
+ const editor=$('buildEditor').open,slot=buildSlot;
+ if(editor&&slot!==buildDraft)return;
+ buildBusy=true;buildFetch++;
+ $('buildSave').disabled=$('buildCancel').disabled=true;
+ try{
+  const res=await fetch('/build/'+slot,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...change,version:buildData.version}),signal:AbortSignal.timeout(5000)});
+  if(res.status===409)throw Error('Guide changed elsewhere. Export your draft or reload before editing.');
+  if(!res.ok)throw Error('Save failed. Check the local helper.');
+  const data=await res.json();
+  if(slot!==buildSlot)return;
+  buildData=data;
+  if(editor){$('buildEditor').close();buildSelection=null}
+  drawBuild()
+ }catch(e){show(editor?'buildFeedback':'buildNotice',e.message)}
+ finally{buildBusy=false;$('buildSave').disabled=$('buildCancel').disabled=false}
+}
+function openBuild(){
+ $('buildView').hidden=false;buildSelection=null;buildSlot='';drawBuild()
+}
+$('buildOpen').onclick=$('mapBuild').onclick=openBuild;
+$('buildClose').onclick=()=>$('buildView').hidden=true;
+$('buildFollow').onclick=()=>{buildSelection=null;drawBuild()};
+$('buildTheme').onclick=()=>skin(!document.body.classList.contains('vaal'));
+$('buildEdit').onclick=()=>{
+ buildDraft=buildSlot;show('editSlot','Profile '+profile+' · Shared with local widgets');
+ $('buildText').value=buildData.text;show('buildFeedback','Changing a goal clears its check for this profile.');
+ $('buildEditor').showModal()
+};
+$('buildCancel').onclick=()=>$('buildEditor').close();
+$('buildEditor').onclose=()=>loadBuild();
+$('buildImport').onclick=()=>$('buildFile').click();
+$('buildFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(file.size>128000)return show('buildFeedback','Choose a smaller guide.');
+ try{
+  const text=await file.text();const parsed=EdgeBuild.parse(text);
+  $('buildText').value=text;show('buildFeedback',parsed.items.length+' goals loaded. Save to replace this guide.')
+ }catch(err){show('buildFeedback',err.message)}
+};
+$('buildExport').onclick=()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([$('buildText').value],{type:'text/plain'}));
+ link.download='Exile-EDGE-Profile-'+profile+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+};
+$('buildSave').onclick=()=>{
+ try{const text=$('buildText').value.trim();EdgeBuild.parse(text);saveBuild({text})}
+ catch(err){show('buildFeedback',err.message)}
+};
+setInterval(loadBuild,5000);
 
 skin(linkedTheme());poll();
 })();

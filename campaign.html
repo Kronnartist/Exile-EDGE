@@ -73,7 +73,7 @@ footer .flex{gap:2cqh}
 <body><main id="screen">
 <svg id="sky" viewBox="0 0 2560 720"></svg>
 <header><h1><svg class="logo" viewBox="0 0 60 60" fill="none" stroke="currentColor"><path d="M30 1 55 30 30 59 5 30Z M1 30H59M30 0V60 M30 10 38 30 30 50 22 30Z"/><circle cx="30" cy="30" r="17"/><path d="M30 17 34 30 30 43 26 30Z" fill="currentColor"/></svg>EXILE EDGE</h1>
-<nav><button id="atlas">Atlas</button><button id="vaal">Vaal</button><button id="levelStats">Stats</button></nav>
+<nav><button id="atlas">Atlas</button><button id="vaal">Vaal</button><button id="levelStats">Stats</button><button id="buildOpen">Build</button></nav>
 <div class="flex"><small><span id="status">Connecting</span></small><button id="full" aria-label="Toggle fullscreen">⛶</button></div></header>
 <section class="left">
 <div class="heading" id="act"></div>
@@ -96,7 +96,7 @@ footer .flex{gap:2cqh}
 <div id="worldTitle"><svg viewBox="0 0 150 56" class="filigree" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M1 27 Q38 22 48 28T88 25Q135 4 137 28 Q137 46 117 37C104 29 120 16 125 28M17 32 Q61 21 76 34 T119 41Q148 51 146 28T119 15Q93 12 91 22T109 22M48 27Q78 4 89 20 Q97 33 80 30 T73 17"/><path stroke-width="2.3" d="M140 31 Q129 4 113 14T85 26Q50 13 26 27M58 27Q82 40 105 32T143 32"/><path d="M47 28L71 35L99 30L128 53L139 38M57 28L105 22L124 3L140 18"/></g><path fill="currentColor" d="M20 28L49 24L54 28L49 32ZM106 28L115 21L122 28L115 35Z"/></svg><strong>World</strong><svg viewBox="0 0 150 56" class="filigree" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M1 27 Q38 22 48 28T88 25Q135 4 137 28 Q137 46 117 37C104 29 120 16 125 28M17 32 Q61 21 76 34 T119 41Q148 51 146 28T119 15Q93 12 91 22T109 22M48 27Q78 4 89 20 Q97 33 80 30 T73 17"/><path stroke-width="2.3" d="M140 31 Q129 4 113 14T85 26Q50 13 26 27M58 27Q82 40 105 32T143 32"/><path d="M47 28L71 35L99 30L128 53L139 38M57 28L105 22L124 3L140 18"/></g><path fill="currentColor" d="M20 28L49 24L54 28L49 32ZM106 28L115 21L122 28L115 35Z"/></svg><span id="actRoman">Act I</span><button id="hideMap" aria-label="Close map">×</button></div>
 <div id="mapActions"><button id="focusMap">Focus</button><button id="atlasBonus">Bonuses</button><button id="artOpen">Artwork</button><button id="names" aria-pressed="false">Labels</button><button id="review">Quests</button></div>
 <div id="county"><h3 id="realm">Ogham</h3><em>Campaign chart</em></div>
-<div id="mapHome"><button id="toDashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 22 12 12 23 2 12Z M12 5 16 12 12 19 8 12Z M1 12H8 M16 12H23"/></svg>Dashboard</button><button id="gaps" aria-pressed="false"><span id="unresolved"></span></button></div>
+<div id="mapHome"><button id="toDashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 22 12 12 23 2 12Z M12 5 16 12 12 19 8 12Z M1 12H8 M16 12H23"/></svg>Dashboard</button><button id="mapBuild">Build</button><button id="gaps" aria-pressed="false"><span id="unresolved"></span></button></div>
 <div id="mapTabs"></div>
 <div id="mapLeft"><button id="planOpen">Plan</button><button id="heroOpen">Character</button><button id="mapEvidence">Evidence</button><button id="mapSkin">Theme</button><button id="syncOpen">Capture</button></div>
 <div id="legend"><button id="locate">Follow</button><small id="routeHint"></small></div>
@@ -135,6 +135,19 @@ footer .flex{gap:2cqh}
  <div class="panelBar"><h3>Permanent bonuses</h3><span id="sumScope"></span><button id="sumClose">Close ×</button></div>
  <div id="sumStats"></div><p id="sumNote"></p>
 </dialog>
+<div id="buildView" hidden role="region" aria-label="Build guide">
+ <div class="paceBar"><h3 id="buildName">Build guide</h3><span id="buildStatus" role="status"></span><button id="buildEdit">Edit / Import</button><button id="buildClose">Back ×</button></div>
+ <div id="buildGrid"><div><h3>Milestones</h3><div id="buildSteps"></div></div>
+ <div><h3 id="buildCurrent">Current goals</h3><div id="buildTasks"></div></div>
+ <div><h3>Coming up</h3><div id="buildUpcoming"></div></div></div>
+ <div class="paceBar"><span id="buildNotice"></span><button id="buildFollow">Follow level</button><button id="buildTheme">Theme</button></div>
+</div>
+<dialog id="buildEditor" class="codexPanel">
+ <div class="panelBar"><h3>Build guide</h3><span id="editSlot"></span><button id="buildCancel">Cancel ×</button></div>
+ <p>First line is the title. Add one goal per line using level | Gem, Gear or Passive | note.</p>
+ <textarea id="buildText" aria-label="Guide text" spellcheck="false" maxlength="32000"></textarea>
+ <div class="panelBar"><span id="buildFeedback" role="status"></span><input id="buildFile" type="file" accept=".txt,text/plain" hidden><button id="buildImport">Load TXT</button><button id="buildExport">Export</button><button id="buildSave">Save guide</button></div>
+</dialog>
 <div id="pace" hidden role="region" aria-label="Leveling statistics">
  <div class="paceBar"><h3>Leveling</h3><span id="paceTitle"></span><button id="paceClose">Back ×</button></div>
  <div id="paceColumns">
@@ -163,5 +176,5 @@ footer .flex{gap:2cqh}
  </div>
  <div class="panelBar"><span id="fightStatus"></span><button id="fightNext">Next boss ›</button><button id="fightDone">Confirm defeat</button></div>
 </div>
-</main><script src="exile.js"></script><script src="route.js"></script><script src="campaign.js"></script></body></html>
+</main><script src="exile.js"></script><script src="route.js"></script><script src="build.js"></script><script src="campaign.js"></script></body></html>
 

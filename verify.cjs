@@ -199,6 +199,30 @@ async function exercise(){
  if($('fight').hidden||$('fightName').textContent!=='Rudja')errors.push('mine');
  testLog.zone='Ardura Caravan';await tick();
  if(!$('fight').hidden)errors.push('zone exit');
+ let sample={text:EdgeBuild.starter,version:'demo',checked:[]};
+ const origFetch=window.fetch;
+ window.fetch=async(url,opts)=>{
+  if(!url.startsWith('/build/'))return origFetch(url,opts);
+  if(opts?.body){
+   const update=JSON.parse(opts.body);
+   if(update.text)sample={...sample,text:update.text,checked:[]};
+   else sample.checked=update.done?[update.id]:[]
+  }
+  return {ok:true,json:async()=>structuredClone(sample)}
+ };
+ const settle=()=>new Promise(resolve=>setTimeout(resolve,100));
+ click('mapBuild');await settle();fit('buildView');fit('buildGrid');
+ if(!$('buildTasks').children.length)errors.push('starter checklist');
+ $('buildTasks').firstElementChild.click();await settle();
+ if(!$('buildTasks').querySelector('[aria-pressed=true]'))errors.push('build check');
+ $('buildSteps').lastElementChild.click();
+ if(!$('buildCurrent').textContent.includes('60'))errors.push('preview build');
+ click('buildFollow');click('buildEdit');fit('buildEditor');
+ $('buildText').value='Bad data';click('buildSave');
+ if(!$('buildEditor').open)errors.push('invalid guide accepted');
+ $('buildText').value='Test guide\n5 | Gem | Example\n21 | Gear | Upgrade';click('buildSave');await settle();
+ if($('buildEditor').open||$('buildName').textContent!=='Test guide'||!$('buildUpcoming').textContent.includes('Upgrade'))errors.push('guide update');
+ click('buildTheme');fit('buildView');click('buildClose');
  document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
 }
 fs.writeFileSync(file,html.replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));

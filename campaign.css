@@ -419,3 +419,22 @@ button.snap:active{filter:brightness(1.55)}
 #paceRows #paceActive{color:var(--glow)}
 #paceRows #paceActive:before{content:"◆ ";font-size:2.5cqh}
 #hero #heroTools button{padding-inline:1.15cqh;font-size:2.75cqh}
+
+#buildOpen{color:var(--glow)}
+#buildView{position:absolute;inset:0;z-index:19;color:var(--pale);padding:2cqh 5cqh;border:.8cqh double var(--line);background:radial-gradient(ellipse at top left,var(--wash),var(--panel) 48%,var(--bg));box-shadow:inset 0 0 10cqh #000c}
+#buildView:not([hidden]){display:grid;grid-template-rows:13cqh 1fr 12cqh}
+#buildGrid{display:grid;grid-template-columns:20% 44% 36%;background:#0004;border-block:1px solid var(--line)}
+#buildGrid>div{padding:3cqh 4cqh;border-right:1px solid var(--line)}
+#buildView h3{font:small-caps 5cqh Georgia;letter-spacing:.02em;color:var(--gold)}
+#buildName{max-width:115cqh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#buildGrid>div>div{height:54cqh;overflow:auto;scrollbar-width:thin;margin-top:1.4cqh}
+#buildView button{font:small-caps 3.3cqh Georgia;color:var(--gold);border:1px solid var(--line);height:8.4cqh;letter-spacing:.03em;padding:1cqh 2.4cqh}
+#buildGrid button{width:100%;margin-bottom:.9cqh}
+#buildSteps button[aria-pressed=true],#buildFollow[aria-pressed=true]{background:var(--wash);color:var(--pale)}
+#buildTasks button,#buildUpcoming button{display:grid;grid-template-columns:28cqh 1fr;align-items:center;gap:1cqh;padding-block:1.45cqh;min-height:9.6cqh;height:auto;text-align:left;text-transform:none;font:3.15cqh/1.2 system-ui;letter-spacing:0;color:var(--pale);background:#0002;border:0;border-bottom:1px solid #ffffff30;overflow-wrap:anywhere}
+#buildGrid button small{font-size:2.6cqh;color:var(--glow);letter-spacing:.02em}
+#buildTasks button[aria-pressed=true],#buildTasks button[aria-pressed=true] small{color:#92bd9a}
+#buildGrid button:hover{background:#ffffff16}
+#buildEditor textarea{display:block;resize:none;margin:2cqh 0;width:100%;height:47cqh;padding:2cqh;color:#f7e7ce;background:#090706;border:1px solid #ae8255;font:3cqh/1.35 Consolas,monospace}
+#buildEditor p{font:3cqh system-ui}
+#buildFeedback{font-size:2.85cqh}

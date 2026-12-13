@@ -181,3 +181,38 @@ assert.deepEqual(run.actEntries,{});
 sessionLine('19','Generating level 15 area "G2_1"',654);
 assert.equal(run.levelUps.length,0);
 console.log('Level timings, act revisits and session boundaries passed');
+
+const build=require('./build.js');
+assert.equal(build.parse(build.starter).items.length,17);
+assert.throws(()=>build.parse('Test\n101 | Gem | Not a level'));
+assert.throws(()=>build.parse('Test\n1 | Gem | One\n1 | Gem | One'));
+assert.throws(()=>build.parse('Test\n1 | Unknown | One'));
+const buildRoot=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'exile-build-'));
+try{
+ const store=require('./build.cjs')(buildRoot);
+ function request(owner,data,expected=200,profile=1){
+  const req=new (require('node:events').EventEmitter)();
+  req.url='/build/'+profile+'/'+owner;req.method=data?'POST':'GET';
+  req.headers={origin:'http://localhost','content-type':'application/json'};
+  let result,status;
+  store(req,{writeHead(code){status=code},end(body){if(body)result=JSON.parse(body)}},'localhost');
+  if(data){req.emit('data',Buffer.from(JSON.stringify(data)));req.emit('end')}
+  assert.equal(status,expected);return result
+ }
+ const id='a'.repeat(64),base=request(id);
+ const text='Custom\n5 | Gem | One\n1 | Gear | Two';
+ const saved=request(id,{version:base.version,text});
+ assert.equal(request('guest').text,text);
+ assert.equal(request('guest',null,200,2).text,base.text);
+ request(id,{version:base.version,text},409);
+ const first=build.parse(text).items[0].id;
+ request(id,{version:saved.version,id:first,done:true});
+ assert.deepEqual(request(id).checked,[first]);
+ assert.deepEqual(request('guest').checked,[]);
+ assert.deepEqual(request(id,{version:saved.version,text:'Custom\n5 | Gem | One'}).checked,[]);
+ request('../',null,404);
+}finally{
+ fs.rmSync(require('node:path').join(buildRoot,'1.json'),{force:true});
+ fs.rmdirSync(buildRoot)
+}
+console.log('Guide validation, character isolation and edit conflicts passed');

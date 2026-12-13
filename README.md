@@ -6,6 +6,14 @@ An unofficial Path of Exile 2 campaign companion for Windows and the Corsair XEN
 
 ![Original Act I campaign chart with a sample route to Ogham Manor](docs/map.jpg)
 
+## What's new in 1.1.0
+
+Open **Build** to import a leveling checklist. **Stats** tracks level times, act splits and logged deaths. Use **Plan** for route suggestions and boss previews, **Bonuses → Totals** to review verified upgrades, and **Artwork** to align or stitch your own map captures.
+
+[See all dashboard screenshots](#screenshots) · [Build guide instructions](#build-guide)
+
+**Upgrading from 1.0.0** — Close the old server window first. Extract the Windows ZIP into a new folder and copy your saved Artwork folder into it if needed. Run **Start Campaign.cmd** and refresh the widget. Browser storage stays with its original browser profile. Older manual checks are available under **Evidence** for review.
+
 ## Get started
 
 1. Install [Node.js](https://nodejs.org/) 24 or newer on a Windows 11 PC. Extract the **Windows ZIP** to a writable folder. It includes the unsigned MapCapture helper. The GitHub source archive requires a separate helper build.
@@ -33,7 +41,7 @@ If the widget is unavailable, use the browser in fullscreen. The layout targets 
 - The English game log supplies location, encounters and some reward notifications. Identity may require a level-up. Review estimates under **Evidence**. Visits and encounters alone cannot verify a kill or reward. Game updates may change objectives.
 - Switch profiles for different characters. Browser and iCUE storage can be separate. Import compatible character JSON with `passives.quest_stats` under **Evidence** if available.
 - Map Sync watches for the game window and processes captures locally. Pause it in **Capture** or start with `node server.cjs --paused`. Detection depends on resolution and English OCR support. A temporary game-window capture can contain UI or chat.
-- To use your own background, select an act and open **Artwork**. Choose an image or a synced World map, check the crop, align each waypoint and save. Only explicitly saved artwork and its positions go in the shared local Artwork folder. Keep private images out of bug reports.
+- To use your own background, select an act and open **Artwork**. Choose an image or a synced World map, check the crop, align each waypoint and save. Explicitly saved images and waypoint positions go in the local Artwork folder. Keep private images out of bug reports.
 - The included map is an original schematic. Routes are suggested campaign sequences, not exact navigation inside randomized zones. Game textures and personal saves are excluded.
 
 ## Build and test
@@ -42,7 +50,7 @@ Run `.\Build-Capture.ps1` in PowerShell with a recent Windows SDK and .NET Frame
 
 Campaign reference credit goes to [Path of Exile campaign guide](https://pathofexile.gg/campaign/). This independent fan project is unaffiliated with Grinding Gear Games and Corsair.
 
-## Local preview branch
+## Campaign tools
 
 Open **Character** for the latest class, level, zone, act level range, estimated route coverage and checks still to verify. Session time is measured from the first area in the available log for the game process. Deaths only count recognized messages for the identified character. The log can be incomplete. New checks are stored per character and profile. Under **Evidence**, review older unassigned checks before copying them.
 
@@ -74,6 +82,23 @@ Additional encounter references include [Rudja](https://www.poe2wiki.net/wiki/Ru
 
 Tap **Dashboard** at the top left of the map and **Map** on the dashboard to return. The plain [widget](http://127.0.0.1:8792/widget) remembers the last page chosen with those controls in the current browser or iCUE profile. To force a starting view, use [Vaal](http://127.0.0.1:8792/widget#vaal), [Atlas](http://127.0.0.1:8792/widget#atlas), [dashboard with saved theme](http://127.0.0.1:8792/widget#dashboard) or [map](http://127.0.0.1:8792/map).
 
+### Build guide
+
+Open [Build](http://127.0.0.1:8792/widget#build) from the dashboard or map. The editable starter guide is a general checklist. Tap **Edit / Import** to paste your own plan or load a plain-text file. Use a title followed by one goal per line. For example
+
+```text
+My campaign guide
+5 | Gem | Check my main skill supports
+12 | Gear | Compare boots and rings
+20 | Passive | Review unspent points
+```
+
+Use levels 1–100 and the categories Gem, Gear or Passive. Include up to 150 unique goals. This format is specific to Exile EDGE. Path of Building codes and website links are not parsed.
+
+**Follow level** lists unchecked goals due at the current logged level. Tap a milestone to inspect that level, or tap a task to check it off. Export saves the editable text without completion history. Checkmarks are manual and independent of the campaign checklist.
+
+Saving a guide updates the selected profile on the local server. Choose the same profile in the browser and iCUE. New checks are separate per detected character, with a guest list until identification. Changing or removing a goal clears its old checks. Local files in Builds and Artwork should stay private.
+
 ### Leveling pace
 
 Open [Stats](http://127.0.0.1:8792/widget#stats), tap the level in the middle of the dashboard, or choose **Character → Stats** on the map. Tap any of the ten most recent bars to see how long that level took, the area at level-up and the deaths logged during that interval.
@@ -81,3 +106,19 @@ Open [Stats](http://127.0.0.1:8792/widget#stats), tap the level in the middle of
 The rate divides consecutive completed levels by their combined elapsed time. The first recorded level, skipped levels and unfinished intervals do not contribute. Times include breaks and windows when the game is idle. The timer keeps running from the log timestamp until a new session starts. The app does not infer XP from levels.
 
 Act splits measure first entry to the next act. An asterisk marks an observed start partway through the act. The diamond indicates an open split. Returning to an earlier act does not reset it. The available log window and character identification limit what can be reconstructed.
+
+## Screenshots
+
+These examples use simulated data. Select an image to open the larger view.
+
+| Vaal dashboard | Atlas dashboard |
+| --- | --- |
+| [![Vaal theme](docs/Vaal.jpg)](docs/Vaal.jpg) | [![Atlas theme](docs/Atlas.jpg)](docs/Atlas.jpg) |
+| **Build guide** | **Leveling statistics** |
+| [![Build checklist](docs/Build.jpg)](docs/Build.jpg) | [![Stats chart](docs/Stats.jpg)](docs/Stats.jpg) |
+| **Route planner** | **Boss encounter** |
+| [![Campaign plan](docs/Plan.jpg)](docs/Plan.jpg) | [![Rudja preview](docs/Encounter.jpg)](docs/Encounter.jpg) |
+
+### Confirmed campaign bonuses
+
+![Permanent upgrade totals](docs/Totals.jpg)

@@ -126,16 +126,18 @@ if(require.main===module){
  let state=read();
  const sync=require('./sync.cjs').create(!process.argv.includes('--paused'),()=>state.characterKey||null);
  setInterval(()=>{state=read()},1000);
- const assets={'/map':'campaign.html','/':'campaign.html','/widget':'campaign.html','/exile.js':'exile.js','/route.js':'route.js','/campaign.js':'campaign.js','/campaign.css':'campaign.css','/demo':'index.html'};
+ const builds=require('./build.cjs')(path.join(__dirname,'Builds'));
+ const assets={'/build.js':'build.js','/map':'campaign.html','/':'campaign.html','/widget':'campaign.html','/exile.js':'exile.js','/route.js':'route.js','/campaign.js':'campaign.js','/campaign.css':'campaign.css','/demo':'index.html'};
  http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
-  if(req.url.startsWith('/art/')){
+  if(req.url.startsWith('/art/')||req.url.startsWith('/build/')){
    const host='127.0.0.1:8792';
    res.setHeader('Cross-Origin-Resource-Policy','same-origin');
    res.setHeader('X-Content-Type-Options','nosniff');
    if(req.headers.host!==host||req.headers['sec-fetch-site']!=='same-origin'){
     res.writeHead(403);return res.end()
    }
+   if(req.url.startsWith('/build/'))return builds(req,res,host);
    return require('./art.cjs')(req,res,host)
   }
   if(req.url.startsWith('/sync/')){
