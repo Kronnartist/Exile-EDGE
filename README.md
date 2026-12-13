@@ -1,0 +1,43 @@
+# Exile EDGE
+
+An unofficial Path of Exile 2 campaign companion for Windows and the Corsair XENEON EDGE. Follow your character, tap a waypoint to preview a glowing route, and keep track of bosses and rewards across six acts.
+
+[**Download the Windows ZIP**](https://github.com/Kronnartist/Exile-EDGE/releases/latest/download/Exile-EDGE-Windows.zip) · [Releases](https://github.com/Kronnartist/Exile-EDGE/releases) · [Report a problem](https://github.com/Kronnartist/Exile-EDGE/issues)
+
+![Original Act I campaign chart with a sample route to Ogham Manor](docs/map.jpg)
+
+## Get started
+
+1. Install [Node.js](https://nodejs.org/) 24 or newer on a Windows 11 PC. Extract the **Windows ZIP** to a writable folder. It includes the unsigned MapCapture helper. The GitHub source archive requires a separate helper build.
+2. Run **Start Campaign.cmd**. Leave the minimized server running. Open [the map](http://127.0.0.1:8792/map) in a browser, or use the widget below.
+3. Start the game and enter a campaign area. Choose **Follow** for automatic tracking. Tap a zone for directions, boss checks and rewards. Use **Quests** to review earlier stops.
+4. If the log is unavailable, close the server and set the path to your actual Client.txt before starting it again. For example, in Command Prompt in the extracted folder run
+
+```bat
+set "POE2_LOG=C:\Games\Path of Exile 2\logs\Client.txt"
+node server.cjs
+```
+
+### iCUE
+
+Add an iFrame widget to an empty XENEON EDGE page and size it to the full display. Use `http://127.0.0.1:8792/widget` or, if the field accepts HTML, paste
+
+```html
+<iframe src="http://127.0.0.1:8792/widget" style="width:100%;height:100%;border:0"></iframe>
+```
+
+If the widget is unavailable, use the browser in fullscreen. The layout targets 2560 × 720. Atlas and Vaal themes are available on the map and guide.
+
+### Progress and artwork
+
+- The English game log supplies location, encounters and some reward notifications. Identity may require a level-up. Review estimates under **Evidence**. Visits and encounters alone cannot verify a kill or reward. Game updates may change objectives.
+- Switch profiles for different characters. Browser and iCUE storage can be separate. Import compatible character JSON with `passives.quest_stats` under **Evidence** if available.
+- Map Sync watches for the game window and processes captures locally. Pause it in **Capture** or start with `node server.cjs --paused`. Detection depends on resolution and English OCR support. A temporary game-window capture can contain UI or chat.
+- To use your own background, select an act and open **Artwork**. Choose an image or a synced World map, check the crop, align each waypoint and save. Only explicitly saved artwork and its positions go in the shared local Artwork folder. Keep private images out of bug reports.
+- The included map is an original schematic. Routes are suggested campaign sequences, not exact navigation inside randomized zones. Game textures and personal saves are excluded.
+
+## Build and test
+
+Run `.\Build-Capture.ps1` in PowerShell with a recent Windows SDK and .NET Framework 4.8 installed. Run `node test.cjs` for progression tests and `node verify.cjs` for both touch layouts with Chrome installed in its standard location. There are no npm dependencies.
+
+Campaign reference credit goes to [Path of Exile campaign guide](https://pathofexile.gg/campaign/). This independent fan project is unaffiliated with Grinding Gear Games and Corsair.

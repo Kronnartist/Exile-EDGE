@@ -1,0 +1,150 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+const html=fs.readFileSync('campaign.html','utf8').replace('<script src="campaign.js">','<script>window.fetch=async()=>({json:async()=>({ok:true,zone:"Freythorn",level:11,className:"Duelist"})})</script><script src="campaign.js">');
+const file='campaign-test.tmp.html';
+async function exercise(){
+ const errors=[],click=id=>document.getElementById(id).click();
+ let total=0;
+ const previous=window.fetch;
+ const testLog={ok:true,zone:'Freythorn',level:11,className:'Duelist',sync:{status:'matched',active:true,latest:{at:123,act:1,zones:[2,10,11]}}};
+ const jpg=await fetchFixture();
+ function fetchFixture(){
+   const canvas=document.createElement('canvas');
+   canvas.width=1680;canvas.height=945;
+   const g=canvas.getContext('2d');g.fillStyle='#238bff';
+   for(const [x,y] of [[511,356],[600,545],[769,566],[999,415],[1177,583],[1367,393],[854,145],[1297,102]]){
+     g.beginPath();g.arc(x,y+90,12,0,Math.PI*2);g.fill();
+   }
+   return new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg'));
+ }
+ window.fetch=async()=>({ok:true,blob:async()=>jpg,json:async()=>testLog});
+ click('syncAlt');
+ await new Promise(resolve=>setTimeout(resolve,1100));
+ for(let i=0;i<100&&!$('frame').naturalWidth;i++)await new Promise(resolve=>setTimeout(resolve,25));
+ if(!$('syncPanel').open||$('scanZones').children.length!==3)errors.push('missing screenshot panel');
+ if($('syncPanel').matches(':modal')||!$('frame').src.startsWith('blob:'))errors.push('capture focus or image regression');
+ if(!$('worldTools').hidden||Math.abs($('frame').clientWidth-$('screen').clientWidth)>2||$('frameBox').scrollHeight<1.9*$('frameBox').clientHeight)errors.push('full width map');
+ click('frameBox');if($('worldTools').hidden)errors.push('tap controls');
+ click('zoomFrame');if(!$('worldTools').hidden||$('frame').clientHeight!==$('frameBox').clientHeight)errors.push('fit');
+ click('frameBox');click('zoomFrame');click('frameBox');
+ $('scanZones').children[2].click();
+ if(!$('map').open||$('place').textContent!=='Freythorn'||!$('count').textContent.includes('0/6'))errors.push('scan altered evidence');
+ click('hideMap');click('follow');click('openMap');if(!$('map').open||$('syncPanel').open)errors.push('wrong map');click('hideMap');
+ let requests=0;
+ window.fetch=async(url,opts)=>{
+   if(url==='/sync/capture'&&opts?.method==='POST')requests++;
+   return {ok:true,blob:async()=>jpg,json:async()=>testLog};
+ };
+ for(const parent of ['bottomTools','scanSide']){
+   if(parent==='legend')click('guideMap');
+   const button=$(parent).querySelector('.snap'),rect=button.getBoundingClientRect();
+   if(!rect.width||rect.bottom>innerHeight||document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)!==button)errors.push('blocked '+parent);
+   button.click();
+   testLog.sync={active:true,status:'captured',latest:{at:124+requests,manual:true,act:null,zones:[]}};
+   await new Promise(resolve=>setTimeout(resolve,1050));
+   if(!$('syncPanel').open||$('scanZones').children.length||$('scanHint').textContent.includes('null'))errors.push('manual window');
+   click('zoomFrame');if(!$('frameBox').classList.contains('zoom'))errors.push('zoom');
+   click('zoomFrame');
+   if(parent==='scanSide')click('syncClose');
+   else if($('worldTools').hidden)click('frameBox');
+ }
+ if(requests!==2)errors.push('capture requests');
+ click('hideMap');
+ testLog.sync={status:'paused',active:false};
+ await new Promise(resolve=>setTimeout(resolve,1100));
+ if($('frame').hasAttribute('src')||$('scanZones').children.length)errors.push('stale frame');
+ click('syncAlt');
+ testLog.characterKey='fixture';testLog.visited=[10,11,12];
+ localStorage.setItem('ee-icons-fixture',JSON.stringify(['Freythorn']));
+ testLog.sync={active:true,status:'matched',latest:{world:true,act:1,at:222,zones:[]}};
+ await new Promise(resolve=>setTimeout(resolve,1050));
+ if(!$('mapProgress').textContent.includes('Bosses 1/14 · Rewards 0/6'))errors.push('icon evidence');
+ for(let i=0;i<70&&!$('worldPins').querySelector('.goal');i++)await new Promise(resolve=>setTimeout(resolve,20));
+ if(!$('worldPins').querySelector('.goldRoad .spark')||!$('worldPins').querySelector('.goal')?.textContent.includes('Ogham Farmlands'))errors.push('world path');
+ $('worldPins').querySelector('.goal')?.click();
+ if($('wpTitle').textContent!=='Ogham Farmlands'||!$('wpItems').textContent.includes('weapon set'))errors.push('world waypoint');
+ click('gapsBtn');if(!$('wpItems').textContent.includes('Crowbell'))errors.push('world review');
+ click('wpClose');
+ click('mapProgress');
+ for(let a=6;a>=1;a--){
+   $('filters').children[a].click();
+   const expected=routes.filter(r=>r.act===a).flatMap(objectives);
+   if($('pending').children.length!==expected.length||!$('audit').querySelector('h3').textContent.startsWith('Act '+a+' ·'))errors.push('act progress '+a);
+   if($('filters').scrollWidth>$('filters').clientWidth+2)errors.push('act tab overflow');
+ }
+ if(!$('pending').textContent.includes('Likely · King in the Mists'))errors.push('missing inferred progress');
+ $('pending').querySelector('article:has(button:nth-child(3)) button:nth-child(2)')?.click();
+ if(!localStorage.getItem('ee-ignore-fixture')?.includes('King in the Mists'))errors.push('dismiss');
+ window.dispatchEvent(new StorageEvent('storage',{key:'ee-ignore-fixture'}));
+ if($('pending').textContent.includes('Likely · King in the Mists'))errors.push('dismiss lost');
+ click('exitAudit');await new Promise(resolve=>setTimeout(resolve,100));
+ if(!$('syncPanel').open||$('map').open)errors.push('return to game capture');
+ click('syncClose');click('follow');
+ delete testLog.characterKey;delete testLog.visited;
+ testLog.sync={status:'paused',active:false};
+ await new Promise(resolve=>setTimeout(resolve,1050));
+ window.fetch=previous;
+ for(const theme of ['atlas','vaal']){
+  click(theme);
+  for(let a=1;a<=6;a++){
+   const rows=routes.filter(r=>r.act===a);
+   for(let i=0;i<rows.length;i++){
+    click('browse');$('tabs').children[a-1].click();$('rows').children[i].click();
+    total++;
+    if($('zone').textContent!==rows[i].name)errors.push('selection '+rows[i].name);
+    for(const el of document.querySelectorAll('section,header,footer'))if(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)errors.push([theme,rows[i].name,el.className]);
+   }
+   click('guideMap');$('mapTabs').children[a-1].click();
+   for(let i=0;i<rows.filter(r=>!r.side).length;i++){
+     const el=$('network').querySelectorAll('button')[i];el.click();
+     if($('place').textContent!==rows[i].name)errors.push('map selection');
+     const bounds=$('network').getBoundingClientRect();
+     const labels=[...$('network').querySelectorAll('.caption')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.getBoundingClientRect());
+     if(labels.some((r,j)=>r.left<bounds.left||r.right>bounds.right||r.bottom>bounds.bottom||labels.slice(j+1).some(q=>q.left<r.right&&r.left<q.right&&q.top<r.bottom&&r.top<q.bottom)))errors.push([theme,a,'label bounds']);
+     if(!$('network').querySelector('canvas')||!$('network').querySelector('.trails path'))errors.push('art missing');
+     for(const t of [$('detail'),$('map')])if(t.scrollHeight>t.clientHeight+2||t.scrollWidth>t.clientWidth+2)errors.push([theme,a,t.id||t.textContent]);
+   }
+   click('locate');if(!document.querySelector('.here .boss i'))errors.push('marker missing');if($('place').textContent!=='Freythorn')errors.push('locate');
+   if(document.querySelectorAll('.stream').length!==2||!$('routeHint').textContent.includes('Hunting Grounds › Ogham Farmlands'))errors.push('automatic route');
+   if(a===1){
+    click('mapSkin');
+    if($('place').textContent!=='Freythorn'||document.querySelectorAll('.stream').length!==2||!$('map').open)errors.push('theme lost route');
+    click('mapSkin');click('mapEvidence');
+    if(!$('sources').open)errors.push('evidence');
+    const dt=new DataTransfer();
+    dt.items.add(new File([JSON.stringify({name:'Test',passives:{quest_stats:['+10% to Cold Resistance','+30 Spirit']}})],'test.json'));
+    $('jsonFile').files=dt.files;await $('jsonFile').onchange({target:$('jsonFile')});
+    if(!$('importInfo').textContent.includes('1 unique')||!$('count').textContent.includes('1/6'))errors.push('import '+$('importInfo').textContent);
+    click('forget');click('closeSources');
+    const items=$('checklist').children;
+    if(items.length!==2)errors.push('missing objectives');
+    items[0].click();
+    if(items[1].getAttribute('aria-pressed')!=='false')errors.push('reward incorrectly marked');
+    items[0].click();
+    click('review');
+    if(!$('pending').textContent.includes('Crowbell'))errors.push('review');
+    $('pending').querySelector('button').click();
+    if(!$('routeHint').textContent.includes('Preview'))errors.push('detour');
+    click('locate');
+   }
+   click('hideMap');
+  }
+  click('follow');
+  if($('zone').textContent!=='Freythorn'||!$('count').textContent.includes('0/6'))errors.push('tracking');
+  click('mark');if(!$('count').textContent.includes('1/6'))errors.push('mark');
+  click('profile');if(!$('count').textContent.includes('0/6'))errors.push('profile');
+  for(let j=0;j<4;j++)click('profile');
+  click('mark');
+ }
+ document.body.innerHTML='<pre>'+JSON.stringify({total,errors:[...new Set(errors.map(e=>JSON.stringify(e)))]})+'</pre>';
+}
+fs.writeFileSync(file,html.replace('</body>',`<script>setTimeout(${exercise.toString()},200)</script></body>`));
+try{
+for(const size of ['2560,720','1707,480']){
+const r=require('child_process').spawnSync('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless','--no-first-run','--disable-gpu','--disable-background-networking','--user-data-dir='+require('os').tmpdir()+'/edge-check-'+Date.now(),'--window-size='+size,'--virtual-time-budget=18000','--dump-dom',require('url').pathToFileURL(path.resolve(file)).href],{encoding:'utf8',windowsHide:true,timeout:45000});
+const result=JSON.parse(r.stdout.match(/<pre>(.*?)<\/pre>/)[1]);
+console.log(size,result.total,result.errors.slice(0,8));
+assert.equal(result.total,require('./route.js').routes.length*2);
+if(result.errors.length)process.exitCode=1;
+}
+}finally{fs.unlinkSync(file)}
+

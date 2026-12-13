@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exile EDGE • Atlas &amp; Vaal</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#edce91;--line:#a18453;--glow:#71e5ff;--pale:#e7faff;--muted:#9db6c7;--bg:#040b16;--wash:#194679;--panel:#061422;--soft:#102a43}
+body.vaal{--gold:#ffd797;--line:#b47940;--glow:#ff583e;--pale:#fff0cc;--muted:#d7ad88;--bg:#0e0505;--wash:#73120e;--panel:#210909;--soft:#501613}
+body{margin:0;background:#030405;color:var(--pale);font:500 3vh Georgia,serif;height:100dvh;display:grid;place-items:center;overflow:hidden}
+#screen{container-type:size;width:min(100vw,355.55556dvh);aspect-ratio:32/9;background:radial-gradient(ellipse at 50% 50%,var(--wash),transparent 54%),linear-gradient(90deg,var(--panel),var(--bg) 40% 60%,var(--panel));isolation:isolate;position:relative;overflow:hidden}
+#screen:after{content:'';inset:1.1cqh;position:absolute;pointer-events:none;border:.15cqh solid var(--line);box-shadow:inset 0 0 6cqh #0009,0 0 0 .4cqh #0008}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,footer,article,.flex,nav{display:flex;align-items:center;justify-content:space-between}
+header,footer{position:absolute;inset:1.8cqh 10cqh auto;height:12cqh;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,#0003,transparent)}
+footer{inset:auto 10cqh 1.8cqh;border:0;border-top:1px solid var(--line);height:11cqh}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1{font:normal 5.1cqh Georgia;letter-spacing:.16em;display:flex;align-items:center;gap:2cqh;color:var(--gold)}
+.logo{width:7cqh;height:8cqh}
+small,label,button,.meta{font:600 2.55cqh 'Segoe UI',Arial,sans-serif;text-transform:uppercase;letter-spacing:.15em;color:var(--muted)}
+button{background:none;border:none;color:var(--gold);padding:0 4cqh;cursor:pointer;height:10cqh;touch-action:manipulation}
+button:hover,button:focus-visible{background:#ffffff10}
+button:active{transform:scale(.97)}
+nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:1cqh}
+nav button{width:30cqh;letter-spacing:.23em;font:normal 3.5cqh Georgia;height:100%;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--gold);background:linear-gradient(transparent,var(--soft));border-bottom:.38cqh solid var(--gold);text-shadow:0 0 2cqh var(--gold)}
+nav button[aria-pressed=true]:before{content:'✦  '}
+.vaal nav button[aria-pressed=true]:before{content:'◈  '}
+.flex{gap:3cqh}
+#full{padding:0 1cqh;font-size:4.5cqh}
+section{position:absolute;top:18cqh;width:100cqh;height:66cqh;display:flex;flex-direction:column;justify-content:space-between}
+.left{left:9cqh}.right{right:9cqh}
+.heading{color:var(--gold);font:normal 3.55cqh Georgia;letter-spacing:.22em;display:flex;gap:2cqh;align-items:center}
+.heading:before{content:'';height:1.2cqh;width:1.2cqh;transform:rotate(45deg);border:.25cqh solid var(--gold);box-shadow:0 0 1.3cqh var(--gold)}
+.heading:after{content:'';height:1px;background:linear-gradient(90deg,var(--line),transparent);flex:1}
+h2{font-size:6.9cqh;letter-spacing:.02em}
+.number{font:normal 5.4cqh Georgia;font-variant-numeric:tabular-nums;color:var(--pale)}
+.accent{color:var(--glow);text-shadow:0 0 2cqh color-mix(in srgb,var(--glow) 55%,transparent)}
+.xp{height:1.45cqh;background:#0009;box-shadow:0 0 0 .17cqh var(--line);padding:.28cqh;margin:1.8cqh 0}
+.xp div{height:100%;width:74%;background:linear-gradient(90deg,var(--wash),var(--glow));box-shadow:0 0 1.6cqh var(--glow)}
+#level{position:relative;display:grid;place-items:center;height:13cqh;width:13cqh;color:var(--gold);font-size:5.4cqh;margin:0 2cqh}
+#level:before,#level:after{content:'';position:absolute;inset:1.4cqh;border:.22cqh solid var(--line);transform:rotate(45deg)}
+#level:after{transform:none;border-radius:50%;border-color:var(--gold)}
+.stat{display:flex;flex-direction:column;gap:.9cqh}
+.stats{padding-top:2.6cqh;border-top:1px solid #ad915358}
+.stats .stat+ .stat{padding-left:4cqh;border-left:1px solid var(--line)}
+#clockFace{position:absolute;width:139cqh;height:75cqh;top:13.5cqh;left:50%;transform:translateX(-50%);display:grid;place-items:center;pointer-events:none}
+#sigil{position:absolute;width:100%;height:100%;overflow:visible}
+#timer{z-index:1;text-align:center;text-shadow:0 .5cqh 2cqh #000}
+#timer .number{font:normal 11.7cqh Georgia;color:var(--pale);display:block;line-height:1.2;letter-spacing:.035em}
+#timer small{font-size:2.4cqh;letter-spacing:.28em;color:var(--gold)}
+#timer h3{font-size:3.4cqh;color:var(--glow);margin-top:1cqh}
+#profit{font-size:9cqh;line-height:1}
+#chart{width:100%;height:19cqh;display:block;overflow:visible}
+#coins{font-size:3.6cqh;color:var(--gold)}
+footer button{border:1px solid var(--line);height:7.8cqh;min-width:27cqh;background:linear-gradient(180deg,var(--soft),var(--bg))}
+footer .flex{gap:2cqh}
+#brand{position:absolute;left:50%;transform:translateX(-50%);color:var(--gold);letter-spacing:.35em}
+.spin{transform-origin:500px 270px;animation:spin 130s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:shine 3s ease-in-out infinite alternate}
+@keyframes shine{from{opacity:.45}to{opacity:1}}
+.vaal #screen{background:radial-gradient(ellipse at 50% 55%,#9d160c 0%,#380704 28%,transparent 56%),linear-gradient(#0e0604,#250807 54%,#0c0505)}
+.vaal .left,.vaal .right{padding:2.5cqh 4cqh;background:linear-gradient(110deg,#090201dd,#1c060699);border-block:.5cqh double var(--line);clip-path:polygon(0 0,94% 0,100% 9%,100% 91%,94% 100%,0 100%)}
+.vaal .right{clip-path:polygon(6% 0,100% 0,100% 100%,6% 100%,0 91%,0 9%)}
+.vaal #level:after{border-radius:0;transform:rotate(45deg);inset:2cqh;border-color:var(--glow)}
+.vaal .heading{font-weight:bold;letter-spacing:.14em}
+.vaal #timer .number{color:#fff4cb;text-shadow:0 0 2cqh #ff3412}
+.vaal .xp div{background:repeating-linear-gradient(90deg,#ff5030 0 3cqh,#540300 3cqh 3.4cqh)}
+.vaal .stats{padding-top:1.8cqh}
+.vaal #chart{height:16cqh}
+.vaal footer button{clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,5% 50%)}
+@media(prefers-reduced-motion:reduce){.spin,.pulse{animation:none}}
+</style>
+<body><main id="screen">
+<svg id="sky" viewBox="0 0 2560 720"></svg>
+<header><h1><svg class="logo" viewBox="0 0 60 60" fill="none" stroke="currentColor"><path d="M30 1 55 30 30 59 5 30Z M1 30H59M30 0V60 M30 10 38 30 30 50 22 30Z"/><circle cx="30" cy="30" r="17"/><path d="M30 17 34 30 30 43 26 30Z" fill="currentColor"/></svg>EXILE EDGE</h1>
+<nav><button id="atlas">Atlas</button><button id="vaal">Vaal</button></nav>
+<div class="flex"><small>POE 2 &nbsp; / &nbsp; Simulation</small><button id="full" aria-label="Toggle fullscreen">⛶</button></div></header>
+<section class="left">
+<div class="heading">Waystone &nbsp; XVI</div>
+<article><div><h2>Crimson Shore</h2><small>Map &nbsp; 28 &nbsp; / &nbsp; In progress</small></div><div id="level">92</div></article>
+<div><article><label>Ranger &nbsp; / &nbsp; Deadeye</label><label class="accent">74% XP</label></article><div class="xp"><div></div></div></div>
+<article class="stats"><div class="stat"><label>Cleared</label><span class="number" id="maps">27</span></div><div class="stat"><label>Avg time</label><span class="number">05:42</span></div><div class="stat"><label>Deaths</label><span class="number">03</span></div></article>
+</section>
+<div id="clockFace"><svg id="sigil" viewBox="0 0 1000 540"></svg>
+<div id="timer"><small id="state">Map time</small><span class="number" id="time">04:18</span><h3 id="tier">Tier 16</h3></div></div>
+<section class="right"><div class="heading">Session loot</div>
+<article><div><span class="number accent" id="profit">12.60</span><span id="coins"> div</span></div><div class="stat"><label>Div / hour</label><span id="per" class="number">4.90</span></div></article>
+<div><svg id="chart" viewBox="0 0 700 132" preserveAspectRatio="none"></svg><article><small>Last 60 min</small><small>Now</small></article></div>
+<article class="stats"><div class="stat"><label>Exalted</label><span class="number" id="ex">184</span></div><div class="stat"><label>Chaos</label><span class="number">36</span></div><div class="stat"><label>Divine</label><span class="number" id="div">08</span></div></article>
+</section>
+<footer><div class="flex"><small>Session</small><span id="session" class="number" style="font-size:3.9cqh">02:34:18</span><button id="pause">Pause</button></div><small id="brand">✦ &nbsp; Celestial Atlas &nbsp; ✦</small><div class="flex"><button id="mapNext">Next map</button><button id="drop">+ 1 Divine</button><button id="next">Next map ›</button></div></footer>
+</main><script src="exile.js"></script></body></html>
+
+

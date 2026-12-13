@@ -1,0 +1,14 @@
+Artwork/
+*.exe
+*.zip
+*.tmp*
+*.log
+*.txt
+*.json
+*.png
+*.jpg
+*.webp
+*.env
+node_modules/
+release/
+!docs/*.jpg
